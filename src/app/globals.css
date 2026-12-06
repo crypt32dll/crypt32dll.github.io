@@ -887,6 +887,23 @@ html.page-transition-active footer {
   }
 }
 
+/* Case-study hero copy stays hidden until JS fades it in (after VT, if any). */
+[data-project-hero-copy]:not([data-copy-visible="true"]) {
+  opacity: 0;
+}
+
+html[data-reduce-motion="true"] [data-project-hero-copy],
+html[data-reduce-motion="true"] [data-project-hero-copy]:not([data-copy-visible="true"]) {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion="false"]) [data-project-hero-copy],
+  html:not([data-reduce-motion="false"]) [data-project-hero-copy]:not([data-copy-visible="true"]) {
+    opacity: 1;
+  }
+}
+
 /* —— React ViewTransition (card → case study morph) —— */
 :root {
   --vt-exit: 240ms;

@@ -14,6 +14,7 @@ import type { Project } from '@/content/projects'
 import { type Locale, t } from '@/content/types'
 import { Link } from '@/i18n/navigation'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
+import { whenViewTransitionSettled } from '@/lib/view-transition-ready'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -33,26 +34,37 @@ export function ProjectCaseStudy({ project, locale }: Props) {
     const copy = copyRef.current
     if (!copy) return
 
-    // Reliable text fade on every card click (carousel + /work index),
-    // independent of whether the View Transition snapshot path fires.
+    // Keep copy invisible until we intentionally fade it — including while a
+    // View Transition snapshot is on screen (otherwise the fade finishes hidden).
     if (reduced) {
-      gsap.set(copy, { clearProps: 'all' })
+      gsap.set(copy, { clearProps: 'opacity,transform' })
+      copy.dataset.copyVisible = 'true'
       return
     }
 
-    gsap.fromTo(
-      copy,
-      { opacity: 0, y: 22 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 0.95,
-        delay: 0.28,
-        ease: 'power3.out',
-      },
-    )
+    let cancelled = false
+    copy.dataset.copyVisible = 'false'
+    gsap.set(copy, { opacity: 0, y: 22 })
+
+    void whenViewTransitionSettled().then(() => {
+      if (cancelled || !copyRef.current) return
+      gsap.fromTo(
+        copy,
+        { opacity: 0, y: 22 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.95,
+          ease: 'power3.out',
+          onComplete: () => {
+            copy.dataset.copyVisible = 'true'
+          },
+        },
+      )
+    })
 
     return () => {
+      cancelled = true
       gsap.killTweensOf(copy)
     }
   }, [reduced, project.slug])
@@ -89,12 +101,7 @@ export function ProjectCaseStudy({ project, locale }: Props) {
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/85 to-paper/45" />
         <div className="absolute inset-0 bg-gradient-to-r from-paper/90 via-paper/55 to-transparent md:via-paper/40" />
 
-        <div
-          ref={copyRef}
-          className="container-site relative z-10"
-          data-project-hero-copy
-          style={reduced ? undefined : { opacity: 0 }}
-        >
+        <div ref={copyRef} className="container-site relative z-10" data-project-hero-copy>
           <Link
             href="/work"
             transitionTypes={['nav-back']}
