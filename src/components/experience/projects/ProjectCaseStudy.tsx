@@ -24,9 +24,38 @@ type Props = {
 
 export function ProjectCaseStudy({ project, locale }: Props) {
   const root = useRef<HTMLElement>(null)
+  const copyRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const sceneId = project.sceneId as ProjectSceneId | undefined
   const sharedName = `project-${project.slug}`
+
+  useEffect(() => {
+    const copy = copyRef.current
+    if (!copy) return
+
+    // Reliable text fade on every card click (carousel + /work index),
+    // independent of whether the View Transition snapshot path fires.
+    if (reduced) {
+      gsap.set(copy, { clearProps: 'all' })
+      return
+    }
+
+    gsap.fromTo(
+      copy,
+      { opacity: 0, y: 22 },
+      {
+        opacity: 1,
+        y: 0,
+        duration: 0.95,
+        delay: 0.28,
+        ease: 'power3.out',
+      },
+    )
+
+    return () => {
+      gsap.killTweensOf(copy)
+    }
+  }, [reduced, project.slug])
 
   useEffect(() => {
     const el = root.current
@@ -47,7 +76,7 @@ export function ProjectCaseStudy({ project, locale }: Props) {
         tr.kill()
       }
     }
-  }, [reduced])
+  }, [reduced, project.slug])
 
   return (
     <article ref={root} className="pb-24">
@@ -60,53 +89,42 @@ export function ProjectCaseStudy({ project, locale }: Props) {
         <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/85 to-paper/45" />
         <div className="absolute inset-0 bg-gradient-to-r from-paper/90 via-paper/55 to-transparent md:via-paper/40" />
 
-        <ViewTransition
-          enter={{
-            'nav-forward': 'page-fade-in',
-            'project-open': 'page-fade-in',
-            'nav-back': 'page-fade-in',
-            default: 'none',
-          }}
-          exit={{
-            'nav-forward': 'page-fade-out',
-            'project-open': 'page-fade-out',
-            'nav-back': 'page-fade-out',
-            default: 'none',
-          }}
-          default="none"
+        <div
+          ref={copyRef}
+          className="container-site relative z-10"
+          data-project-hero-copy
+          style={reduced ? undefined : { opacity: 0 }}
         >
-          <div className="container-site relative z-10" data-project-hero-copy>
-            <Link
-              href="/work"
-              transitionTypes={['nav-back']}
-              className="inline-flex min-h-11 items-center gap-2 font-display text-sm text-ink/80 transition-colors hover:text-accent"
-              data-cursor="magnetic"
-            >
-              <ArrowLeft className="size-4" weight="bold" />
-              {locale === 'de' ? 'Alle Projekte' : 'All projects'}
-            </Link>
+          <Link
+            href="/work"
+            transitionTypes={['nav-back']}
+            className="inline-flex min-h-11 items-center gap-2 font-display text-sm text-ink/80 transition-colors hover:text-accent"
+            data-cursor="magnetic"
+          >
+            <ArrowLeft className="size-4" weight="bold" />
+            {locale === 'de' ? 'Alle Projekte' : 'All projects'}
+          </Link>
 
-            <p className="mt-10 font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent">
-              {t(project.role, locale)}
-            </p>
-            <h1 className="mt-3 max-w-[16ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink">
-              {t(project.title, locale)}
-            </h1>
-            <p className="mt-6 max-w-xl text-lg text-ink/90 md:text-xl">
-              {t(project.summary, locale)}
-            </p>
-            <ul className="mt-8 flex flex-wrap gap-2">
-              {project.stack.slice(0, 5).map((tech) => (
-                <li
-                  key={tech}
-                  className="rounded-[var(--radius)] border border-line/80 bg-paper/50 px-2.5 py-1 font-display text-xs text-ink/85 backdrop-blur-sm"
-                >
-                  {tech}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </ViewTransition>
+          <p className="mt-10 font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+            {t(project.role, locale)}
+          </p>
+          <h1 className="mt-3 max-w-[16ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink">
+            {t(project.title, locale)}
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-ink/90 md:text-xl">
+            {t(project.summary, locale)}
+          </p>
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {project.stack.slice(0, 5).map((tech) => (
+              <li
+                key={tech}
+                className="rounded-[var(--radius)] border border-line/80 bg-paper/50 px-2.5 py-1 font-display text-xs text-ink/85 backdrop-blur-sm"
+              >
+                {tech}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <div className="container-site mt-16">

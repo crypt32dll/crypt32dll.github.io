@@ -889,9 +889,9 @@ html.page-transition-active footer {
 
 /* —— React ViewTransition (card → case study morph) —— */
 :root {
-  --vt-exit: 160ms;
-  --vt-enter: 280ms;
-  --vt-move: 520ms;
+  --vt-exit: 240ms;
+  --vt-enter: 640ms;
+  --vt-move: 860ms;
 }
 
 ::view-transition {
@@ -904,7 +904,8 @@ html.page-transition-active footer {
 }
 
 ::view-transition-new(root) {
-  animation: var(--vt-enter) ease-out calc(var(--vt-move) * 0.45) both vt-fade-in;
+  animation: var(--vt-enter) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--vt-move) * 0.28) both
+    vt-fade-in;
 }
 
 ::view-transition-group(.project-morph) {
@@ -917,8 +918,10 @@ html.page-transition-active footer {
   animation-name: vt-morph-soft;
 }
 
+/* Hero copy / case-study text — fades in after the morph has room to settle */
 ::view-transition-new(.page-fade-in) {
-  animation: var(--vt-enter) ease-out calc(var(--vt-move) * 0.55) both vt-fade-in;
+  animation: var(--vt-enter) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--vt-move) * 0.42) both
+    vt-fade-up;
 }
 
 ::view-transition-old(.page-fade-out) {
@@ -931,6 +934,17 @@ html.page-transition-active footer {
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes vt-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
