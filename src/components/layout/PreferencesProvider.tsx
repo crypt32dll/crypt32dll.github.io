@@ -16,12 +16,11 @@ import { setAudioMuted, setReducedMotion, setThemeTokens } from '@/lib/experienc
 import {
   AUDIO_STORAGE_KEY,
   applyDocumentPreferences,
-  isMotionPreference,
-  isThemePreference,
   MOTION_STORAGE_KEY,
   type MotionPreference,
   nextMotionPreference,
   nextTheme,
+  normalizeThemePreference,
   resolveReducedMotion,
   resolveTheme,
   THEME_STORAGE_KEY,
@@ -44,30 +43,40 @@ type PreferencesContextValue = {
 export const PreferencesContext = createContext<PreferencesContextValue | null>(null)
 
 function readStoredTheme(): ThemePreference {
-  if (typeof window === 'undefined') return 'system'
+  if (typeof window === 'undefined') return 'dark'
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
   const stored = localStorage.getItem(THEME_STORAGE_KEY)
-  return isThemePreference(stored) ? stored : 'system'
+  const normalized = normalizeThemePreference(stored, systemDark)
+  if (stored !== normalized) {
+    localStorage.setItem(THEME_STORAGE_KEY, normalized)
+  }
+  return normalized
 }
 
 function readStoredMotion(): MotionPreference {
-  if (typeof window === 'undefined') return 'system'
+  if (typeof window === 'undefined') return 'full'
   const stored = localStorage.getItem(MOTION_STORAGE_KEY)
-  if (isMotionPreference(stored)) return stored
-  // Touch devices start with reduced motion; user can opt into full animation.
-  return isCoarsePointer() ? 'reduce' : 'system'
+  // Only an explicit "reduce" keeps motion off. Default / legacy "system" → full.
+  if (stored === 'reduce' || stored === 'full') return stored
+  localStorage.setItem(MOTION_STORAGE_KEY, 'full')
+  return 'full'
 }
 
 function readStoredAudioMuted(): boolean {
-  if (typeof window === 'undefined') return true
+  if (typeof window === 'undefined') return false
   const stored = localStorage.getItem(AUDIO_STORAGE_KEY)
-  if (stored === null) return true
+  // Sound on by default; only an explicit "true" keeps it muted.
+  if (stored === null) {
+    localStorage.setItem(AUDIO_STORAGE_KEY, 'false')
+    return false
+  }
   return stored === 'true'
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [themePreference, setThemePreferenceState] = useState<ThemePreference>('dark')
-  const [motionPreference, setMotionPreferenceState] = useState<MotionPreference>('system')
-  const [audioMuted, setAudioMutedState] = useState(true)
+  const [motionPreference, setMotionPreferenceState] = useState<MotionPreference>('full')
+  const [audioMuted, setAudioMutedState] = useState(false)
   const [systemDark, setSystemDark] = useState(false)
   const [systemReduce, setSystemReduce] = useState(false)
   const [coarsePointer, setCoarsePointer] = useState(false)

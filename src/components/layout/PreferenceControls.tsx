@@ -1,7 +1,6 @@
 'use client'
 
 import {
-  Desktop,
   Moon,
   SpeakerHigh,
   SpeakerSlash,
@@ -27,21 +26,16 @@ export function PreferenceControls() {
     toggleAudioMuted,
   } = usePreferences()
 
-  const themeLabel =
-    themePreference === 'light'
-      ? t('themeLight')
-      : themePreference === 'dark'
-        ? t('themeDark')
-        : t('themeSystem')
-
-  const ThemeIcon = themePreference === 'light' ? Sun : themePreference === 'dark' ? Moon : Desktop
+  const themeLabel = themePreference === 'light' ? t('themeLight') : t('themeDark')
+  const ThemeIcon = themePreference === 'light' ? Sun : Moon
 
   return (
     <div className="flex items-center gap-2">
       <button
         type="button"
-        className={controlClass}
-        aria-label={`${t('theme')}: ${themeLabel}. ${t('themeCycle')}`}
+        className={cn(controlClass, themePreference === 'dark' && 'border-accent text-accent')}
+        aria-label={`${t('theme')}: ${themeLabel}. ${t('themeToggle')}`}
+        aria-pressed={themePreference === 'dark'}
         title={themeLabel}
         onClick={cycleTheme}
       >
@@ -50,9 +44,9 @@ export function PreferenceControls() {
 
       <button
         type="button"
-        className={cn(controlClass, reducedMotion && 'border-accent text-accent')}
+        className={cn(controlClass, !reducedMotion && 'border-accent text-accent')}
         aria-label={reducedMotion ? t('motionOn') : t('motionOff')}
-        aria-pressed={reducedMotion}
+        aria-pressed={!reducedMotion}
         title={reducedMotion ? t('motionOn') : t('motionOff')}
         onClick={toggleReducedMotion}
       >

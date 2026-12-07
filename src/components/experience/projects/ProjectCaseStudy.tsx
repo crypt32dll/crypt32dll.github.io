@@ -1,9 +1,7 @@
 'use client'
 
 import { ArrowLeft } from '@phosphor-icons/react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useEffect, useRef, ViewTransition } from 'react'
+import { useEffect, useRef, useState, ViewTransition } from 'react'
 import {
   ProjectExperience,
   type ProjectSceneId,
@@ -14,9 +12,11 @@ import type { Project } from '@/content/projects'
 import { type Locale, t } from '@/content/types'
 import { Link } from '@/i18n/navigation'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
-import { whenViewTransitionSettled } from '@/lib/view-transition-ready'
+import { useViewportReveal } from '@/lib/use-viewport-reveal'
+import { whenHeroCopyCanReveal } from '@/lib/view-transition-ready'
 
-gsap.registerPlugin(ScrollTrigger)
+/** Keep in sync with `hero-copy-reveal` duration in globals.css */
+const HERO_COPY_MS = 720
 
 type Props = {
   project: Project
@@ -29,77 +29,84 @@ export function ProjectCaseStudy({ project, locale }: Props) {
   const reduced = useReducedMotion()
   const sceneId = project.sceneId as ProjectSceneId | undefined
   const sharedName = `project-${project.slug}`
+  const [bodyRevealReady, setBodyRevealReady] = useState(reduced)
+
+  useEffect(() => {
+    setBodyRevealReady(reduced)
+  }, [reduced, project.slug])
 
   useEffect(() => {
     const copy = copyRef.current
     if (!copy) return
 
-    // Keep copy invisible until we intentionally fade it — including while a
-    // View Transition snapshot is on screen (otherwise the fade finishes hidden).
     if (reduced) {
-      gsap.set(copy, { clearProps: 'opacity,transform' })
-      copy.dataset.copyVisible = 'true'
+      copy.classList.add('is-hero-revealed')
+      setBodyRevealReady(true)
       return
     }
 
     let cancelled = false
-    copy.dataset.copyVisible = 'false'
-    gsap.set(copy, { opacity: 0, y: 22 })
+    let fallbackId = 0
+    copy.classList.remove('is-hero-revealed')
+    setBodyRevealReady(false)
 
-    void whenViewTransitionSettled().then(() => {
+    const unlockBody = () => {
+      if (!cancelled) setBodyRevealReady(true)
+    }
+
+    // Hero first, then body — body stays locked until hero animation ends.
+    void whenHeroCopyCanReveal().then(() => {
       if (cancelled || !copyRef.current) return
-      gsap.fromTo(
-        copy,
-        { opacity: 0, y: 22 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.95,
-          ease: 'power3.out',
-          onComplete: () => {
-            copy.dataset.copyVisible = 'true'
-          },
-        },
-      )
+      copy.classList.remove('is-hero-revealed')
+      void copy.offsetHeight
+      requestAnimationFrame(() => {
+        if (cancelled || !copyRef.current) return
+        copy.classList.add('is-hero-revealed')
+
+        const onEnd = (event: AnimationEvent) => {
+          if (event.target !== copy) return
+          copy.removeEventListener('animationend', onEnd)
+          window.clearTimeout(fallbackId)
+          unlockBody()
+        }
+        copy.addEventListener('animationend', onEnd)
+        fallbackId = window.setTimeout(() => {
+          copy.removeEventListener('animationend', onEnd)
+          unlockBody()
+        }, HERO_COPY_MS + 80)
+      })
     })
 
     return () => {
       cancelled = true
-      gsap.killTweensOf(copy)
+      window.clearTimeout(fallbackId)
+      copy.classList.remove('is-hero-revealed')
     }
   }, [reduced, project.slug])
 
-  useEffect(() => {
-    const el = root.current
-    if (!el || reduced) return
-    const reveals = el.querySelectorAll<HTMLElement>('[data-case-reveal]')
-    gsap.set(reveals, { opacity: 0, y: 28 })
-    const triggers = Array.from(reveals).map((node) =>
-      ScrollTrigger.create({
-        trigger: node,
-        start: 'top 85%',
-        onEnter: () => {
-          gsap.to(node, { opacity: 1, y: 0, duration: 0.85, ease: 'power3.out' })
-        },
-      }),
-    )
-    return () => {
-      for (const tr of triggers) {
-        tr.kill()
-      }
-    }
-  }, [reduced, project.slug])
+  useViewportReveal(root, `${project.slug}-${bodyRevealReady ? 'go' : 'wait'}`, {
+    enabled: !reduced && bodyRevealReady,
+    // Reveal as soon as the block enters the lower viewport — not after a deep scroll.
+    threshold: 0.88,
+  })
 
   return (
     <article ref={root} className="pb-24">
-      <section className="relative flex min-h-[100dvh] flex-col justify-end overflow-hidden pb-16 pt-20 md:pb-20 md:pt-24">
-        <ViewTransition name={sharedName} share="project-morph" default="none">
-          <div data-project-hero className="absolute inset-0">
-            <ProjectCover slug={project.slug} />
-          </div>
-        </ViewTransition>
-        <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/85 to-paper/45" />
-        <div className="absolute inset-0 bg-gradient-to-r from-paper/90 via-paper/55 to-transparent md:via-paper/40" />
+      {/*
+        Morph stays a full-viewport shared element; section height is content-driven on
+        mobile so body copy sits in the first screen instead of after a 100dvh dead zone.
+        Desktop keeps the cinematic full-height hero with copy pinned to the bottom.
+      */}
+      <section className="relative isolate pt-24 pb-6 md:flex md:min-h-[100dvh] md:flex-col md:justify-end md:pb-20 md:pt-24">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh] overflow-hidden">
+          <ViewTransition name={sharedName} share="project-morph" default="none">
+            <div data-project-hero className="absolute inset-0">
+              <ProjectCover slug={project.slug} />
+            </div>
+          </ViewTransition>
+          <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/88 to-paper/40 md:via-paper/85 md:to-paper/45" />
+          <div className="absolute inset-0 bg-gradient-to-r from-paper/92 via-paper/55 to-transparent md:from-paper/90 md:via-paper/40" />
+        </div>
 
         <div ref={copyRef} className="container-site relative z-10" data-project-hero-copy>
           <Link
@@ -112,16 +119,16 @@ export function ProjectCaseStudy({ project, locale }: Props) {
             {locale === 'de' ? 'Alle Projekte' : 'All projects'}
           </Link>
 
-          <p className="mt-10 font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent">
+          <p className="mt-4 font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent md:mt-10">
             {t(project.role, locale)}
           </p>
-          <h1 className="mt-3 max-w-[16ch] font-display text-[clamp(2.4rem,6vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink">
+          <h1 className="mt-2 max-w-[16ch] font-display text-[clamp(2rem,8vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink md:mt-3">
             {t(project.title, locale)}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-ink/90 md:text-xl">
+          <p className="mt-3 max-w-xl text-base text-ink/90 md:mt-6 md:text-xl">
             {t(project.summary, locale)}
           </p>
-          <ul className="mt-8 flex flex-wrap gap-2">
+          <ul className="mt-4 flex flex-wrap gap-2 md:mt-8">
             {project.stack.slice(0, 5).map((tech) => (
               <li
                 key={tech}
@@ -134,13 +141,13 @@ export function ProjectCaseStudy({ project, locale }: Props) {
         </div>
       </section>
 
-      <div className="container-site mt-16">
-        <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="container-site relative z-10 mt-5 md:mt-16">
+        <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
           <div data-case-reveal>
             <p className="max-w-2xl text-lg leading-relaxed text-ink/90">
               {t(project.body, locale)}
             </p>
-            <ul className="mt-8 space-y-3">
+            <ul className="mt-6 space-y-3 md:mt-8">
               {project.highlights.map((item) => (
                 <li
                   key={item.de}
@@ -186,7 +193,7 @@ export function ProjectCaseStudy({ project, locale }: Props) {
       {sceneId ? (
         <div
           data-case-reveal
-          className="relative mt-20 aspect-[21/9] overflow-hidden rounded-[var(--radius)] border border-line/60 bg-paper-elevated/40"
+          className="relative mt-14 aspect-[21/9] overflow-hidden rounded-[var(--radius)] border border-line/60 bg-paper-elevated/40 md:mt-20"
         >
           <ProjectExperience sceneId={sceneId} className="absolute inset-0 h-full w-full" />
         </div>

@@ -866,12 +866,35 @@ html.page-transition-active footer {
     display: none;
   }
 
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
+  html:not([data-reduce-motion="false"]) ::view-transition-old(*),
+  html:not([data-reduce-motion="false"]) ::view-transition-new(*),
+  html:not([data-reduce-motion="false"]) ::view-transition-group(*) {
     animation: none !important;
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+}
+
+html[data-reduce-motion="true"] ::view-transition-old(*),
+html[data-reduce-motion="true"] ::view-transition-new(*),
+html[data-reduce-motion="true"] ::view-transition-group(*) {
+  animation: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+.motion-notice-enter {
+  animation: motion-notice-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes motion-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -887,58 +910,100 @@ html.page-transition-active footer {
   }
 }
 
-/* Case-study hero copy stays hidden until JS fades it in (after VT, if any). */
-[data-project-hero-copy]:not([data-copy-visible="true"]) {
+/*
+ * CRITICAL for Chrome: hide via CSS in the stylesheet (not JS).
+ * Chrome often captures the VT "new" snapshot BEFORE useLayoutEffect runs,
+ * so JS-only opacity:0 arrives too late and the text is baked into the morph.
+ */
+/* Body copy stays hidden until hero finishes, then rAF viewport reveal takes over. */
+[data-case-reveal]:not([data-reveal-visible="true"]) {
   opacity: 0;
 }
 
+[data-project-hero-copy] {
+  opacity: 0;
+  transform: translateY(1.25rem);
+  filter: blur(6px);
+}
+
+[data-project-hero-copy].is-hero-revealed {
+  animation: hero-copy-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes hero-copy-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
 html[data-reduce-motion="true"] [data-project-hero-copy],
-html[data-reduce-motion="true"] [data-project-hero-copy]:not([data-copy-visible="true"]) {
+html[data-reduce-motion="true"] [data-case-reveal] {
   opacity: 1;
+  transform: none;
+  filter: none;
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html:not([data-reduce-motion="false"]) [data-project-hero-copy],
-  html:not([data-reduce-motion="false"]) [data-project-hero-copy]:not([data-copy-visible="true"]) {
+  html:not([data-reduce-motion="false"]) [data-case-reveal] {
     opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
   }
 }
 
-/* —— React ViewTransition (card → case study morph) —— */
+/* —— React ViewTransition (thumbnail → full-bleed app-open morph) —— */
 :root {
-  --vt-exit: 240ms;
-  --vt-enter: 640ms;
-  --vt-move: 860ms;
+  --vt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --vt-ease-app: cubic-bezier(0.32, 0.72, 0, 1);
+  --vt-exit: 180ms;
+  --vt-enter: 480ms;
+  --vt-move: 900ms;
 }
 
 ::view-transition {
   pointer-events: none;
 }
 
-/* Keep previous page fully visible while the shared card morphs */
+/* Keep previous page under the zoom; soft-reveal the new page (text stays CSS-hidden) */
 ::view-transition-old(root) {
   animation: none;
 }
 
 ::view-transition-new(root) {
-  animation: var(--vt-enter) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--vt-move) * 0.28) both
-    vt-fade-in;
+  /* Delayed so the thumbnail morph reads first; copy is opacity:0 in this snapshot */
+  animation: var(--vt-enter) var(--vt-ease-out) calc(var(--vt-move) * 0.45) both vt-fade-in;
 }
 
 ::view-transition-group(.project-morph) {
-  animation-duration: var(--vt-move);
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+  animation-duration: var(--vt-move) !important;
+  animation-timing-function: var(--vt-ease-app) !important;
   z-index: 30;
 }
 
 ::view-transition-image-pair(.project-morph) {
-  animation-name: vt-morph-soft;
+  overflow: clip;
 }
 
-/* Hero copy / case-study text — fades in after the morph has room to settle */
-::view-transition-new(.page-fade-in) {
-  animation: var(--vt-enter) cubic-bezier(0.22, 1, 0.36, 1) calc(var(--vt-move) * 0.42) both
-    vt-fade-up;
+/* True zoom: only the destination snapshot scales — no morph crossfade hitch */
+::view-transition-old(.project-morph) {
+  display: none;
+}
+
+::view-transition-new(.project-morph) {
+  animation: none;
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
 }
 
 ::view-transition-old(.page-fade-out) {
@@ -951,22 +1016,5 @@ html[data-reduce-motion="true"] [data-project-hero-copy]:not([data-copy-visible=
   }
   to {
     opacity: 1;
-  }
-}
-
-@keyframes vt-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(1.1rem);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes vt-morph-soft {
-  35% {
-    filter: blur(2px);
   }
 }
