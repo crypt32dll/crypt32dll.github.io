@@ -246,9 +246,8 @@ export function HomeExperience({ locale, homepage, about, projects }: Props) {
             </h2>
           </div>
         </div>
-        <div data-reveal>
-          <WorkCarousel projects={projects} locale={locale} />
-        </div>
+        {/* No data-reveal wrapper — GSAP autoAlpha left cards untappable on mobile. */}
+        <WorkCarousel projects={projects} locale={locale} />
       </section>
 
       <section
