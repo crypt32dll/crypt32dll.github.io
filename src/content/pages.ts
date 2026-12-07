@@ -4,12 +4,12 @@ export const homepage = {
   hero: {
     brand: 'Fabian Schultz-Fademrecht',
     headline: {
-      de: 'Ich bin Solution Architect.',
-      en: "I'm a Solution Architect.",
+      de: 'Frontend & Solution Architect.',
+      en: 'Frontend & Solution Architect.',
     } satisfies LocalizedString,
     subline: {
-      de: 'Ich baue API-first Frontends und modelliere Structured Content.',
-      en: 'I build API-first frontends and model structured content.',
+      de: 'API-first Frontends, Structured Content und composable Systeme.',
+      en: 'API-first frontends, structured content, and composable systems.',
     } satisfies LocalizedString,
     primaryCta: {
       de: 'Case Studies öffnen',
@@ -83,8 +83,8 @@ export const homepage = {
     {
       title: { de: 'Modern Stack', en: 'Modern Stack' },
       body: {
-        de: 'TypeScript, Next.js, React, Vue.js, Tailwind, Zod, i18n, Static Export / GitHub Pages und Vercel. Tech-Freedom statt Vendor-Lock-in.',
-        en: 'TypeScript, Next.js, React, Vue.js, Tailwind, Zod, i18n, static export / GitHub Pages, and Vercel. Tech freedom over vendor lock-in.',
+        de: 'TypeScript, Next.js, React, Vue, Nuxt, Tailwind, Zod, Auth, CI und Deploy auf Vercel oder GitHub Pages. Tech-Freedom statt Vendor-Lock-in.',
+        en: 'TypeScript, Next.js, React, Vue, Nuxt, Tailwind, Zod, auth, CI, and deploy on Vercel or GitHub Pages. Tech freedom over vendor lock-in.',
       },
     },
   ],
@@ -118,24 +118,41 @@ export const homepage = {
 
 const aboutSkillTree = [
   {
+    label: { de: 'AI', en: 'AI' } satisfies LocalizedString,
+    items: ['Cursor', 'MCP', 'Agent Skills'],
+  },
+  {
     label: { de: 'Sprachen & Runtime', en: 'Languages & runtime' } satisfies LocalizedString,
-    items: ['TypeScript', 'JavaScript'],
+    items: ['TypeScript', 'JavaScript', 'Node.js'],
   },
   {
     label: { de: 'UI Frameworks', en: 'UI frameworks' } satisfies LocalizedString,
-    items: ['React', 'Next.js', 'Vue.js'],
-  },
-  {
-    label: { de: 'Headless CMS', en: 'Headless CMS' } satisfies LocalizedString,
-    items: ['Payload CMS', 'Sanity', 'Storyblok'],
+    items: ['React', 'Next.js', 'Vue.js', 'Nuxt', 'TanStack', 'Vite', 'PWA'],
   },
   {
     label: { de: 'Design & Motion', en: 'Design & motion' } satisfies LocalizedString,
-    items: ['Tailwind CSS', 'Three.js'],
+    items: [
+      'CSS',
+      'Tailwind CSS',
+      'Styled Components',
+      'Sass',
+      'Storybook',
+      'Three.js',
+      'GSAP',
+      'Figma',
+    ],
+  },
+  {
+    label: { de: 'CMS & Content', en: 'CMS & content' } satisfies LocalizedString,
+    items: ['Payload CMS', 'Sanity', 'GROQ', 'Storyblok', 'GraphQL'],
   },
   {
     label: { de: 'Contracts & i18n', en: 'Contracts & i18n' } satisfies LocalizedString,
-    items: ['Zod', 'next-intl'],
+    items: ['Zod', 'Swagger', 'next-intl', 'i18n'],
+  },
+  {
+    label: { de: 'Data & Auth', en: 'Data & auth' } satisfies LocalizedString,
+    items: ['Neon', 'Auth0', 'Keycloak', 'Auth.js', 'NextAuth.js'],
   },
   {
     label: { de: 'Discoverability', en: 'Discoverability' } satisfies LocalizedString,
@@ -143,11 +160,24 @@ const aboutSkillTree = [
   },
   {
     label: { de: 'Quality & Tooling', en: 'Quality & tooling' } satisfies LocalizedString,
-    items: ['Biome', 'Vitest'],
+    items: ['Sentry', 'Snyk', 'Playwright', 'Vitest', 'Biome', 'ESLint', 'tslog'],
   },
   {
     label: { de: 'Delivery', en: 'Delivery' } satisfies LocalizedString,
-    items: ['GitHub Pages', 'Vercel', 'Jamstack'],
+    items: [
+      'Vercel',
+      'Cloudflare',
+      'Shopify',
+      'Docker',
+      'pnpm',
+      'npm',
+      'GitHub Actions',
+      'GitLab CI',
+      'GitHub',
+      'GitLab',
+      'GitHub Pages',
+      'Jamstack',
+    ],
   },
   {
     label: { de: 'Architecture', en: 'Architecture' } satisfies LocalizedString,
@@ -173,12 +203,12 @@ export const aboutPage = {
     {
       period: '2015 bis heute',
       title: {
-        de: 'Senior Frontend Developer | Frontend Architect',
-        en: 'Senior Frontend Developer | Frontend Architect',
+        de: 'Senior Frontend Developer | Frontend Architect | Solution Architect',
+        en: 'Senior Frontend Developer | Frontend Architect | Solution Architect',
       },
       body: {
-        de: 'Architektur und Umsetzung skalierbarer Frontends, Headless-Integrationen und Content-Plattformen. Von Discovery bis Production-Hardening.',
-        en: 'Architecture and delivery of scalable frontends, headless integrations, and content platforms. From discovery to production hardening.',
+        de: 'Architektur und Umsetzung skalierbarer Frontends, Headless-Integrationen und Content-Plattformen. Von Discovery bis Production-Hardening, inzwischen als Solution Architect.',
+        en: 'Architecture and delivery of scalable frontends, headless integrations, and content platforms. From discovery to production hardening, now as Solution Architect.',
       },
     },
     {

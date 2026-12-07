@@ -588,6 +588,27 @@ html:not(.dark) .glass-panel-soft {
 .work-carousel-card.glass-panel {
   background: color-mix(in srgb, var(--color-paper-elevated) 94%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent);
+  touch-action: manipulation;
+}
+
+/* Coarse pointers: native scroll so Chrome still synthesizes a click on the card link. */
+.work-carousel__viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline-start: max(1.25rem, calc((100vw - 72rem) / 2 + 1.25rem));
+  touch-action: manipulation;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.work-carousel__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.work-carousel__viewport > ul > li {
+  scroll-snap-align: start;
 }
 
 html:not(.dark) .work-carousel-card.glass-panel {
