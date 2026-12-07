@@ -19,7 +19,9 @@ type Props = {
   locale: Locale
 }
 
-const DRAG_THRESHOLD = 8
+/** Mouse can commit early; touch needs slack so a tap isn’t stolen by capture. */
+const DRAG_THRESHOLD_MOUSE = 8
+const DRAG_THRESHOLD_TOUCH = 22
 const FLICK_VELOCITY = 0.35
 
 const arrowClass = cn(
@@ -28,6 +30,8 @@ const arrowClass = cn(
   'transition-colors hover:border-accent hover:text-accent',
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
   'disabled:pointer-events-none disabled:opacity-30',
+  // Arrows sit over the card edges on narrow screens — don’t eat the tap target.
+  'max-md:hidden',
 )
 
 function nearestStopIndex(stops: number[], offset: number) {
@@ -56,13 +60,17 @@ export function WorkCarousel({ projects, locale }: Props) {
   const drag = useRef({
     active: false,
     pointerId: -1,
+    pointerType: 'mouse' as string,
     startX: 0,
+    startY: 0,
     startOffset: 0,
     currentOffset: 0,
     lastX: 0,
     lastT: 0,
     velocity: 0,
     moved: false,
+    /** Suppress the synthetic click only after a real horizontal drag. */
+    suppressClick: false,
   })
 
   const measure = useCallback(() => {
@@ -139,27 +147,33 @@ export function WorkCarousel({ projects, locale }: Props) {
     state.active = false
     state.pointerId = -1
     state.velocity = 0
+    state.suppressClick = wasMoved
+    state.moved = false
 
     if (wasMoved) {
       window.setTimeout(() => {
-        drag.current.moved = false
-      }, 50)
+        drag.current.suppressClick = false
+      }, 120)
     }
   }, [settled, stops, maxIndex])
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || maxTravel <= 0) return
+    // Let native <a> handling win for pen/mouse primary clicks that aren't grips.
     const state = drag.current
     state.active = true
     state.pointerId = event.pointerId
+    state.pointerType = event.pointerType
     state.startX = event.clientX
+    state.startY = event.clientY
     state.startOffset = settled
     state.currentOffset = settled
     state.lastX = event.clientX
     state.lastT = performance.now()
     state.velocity = 0
     state.moved = false
-    // Do not capture yet — capture would steal the click from card Links.
+    state.suppressClick = false
+    // Do not capture yet — capture retargets click away from card Links.
   }
 
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -167,12 +181,22 @@ export function WorkCarousel({ projects, locale }: Props) {
     if (!state.active || event.pointerId !== state.pointerId) return
 
     const dx = event.clientX - state.startX
-    if (!state.moved && Math.abs(dx) < DRAG_THRESHOLD) return
+    const dy = event.clientY - state.startY
+    const threshold =
+      state.pointerType === 'touch' || state.pointerType === 'pen'
+        ? DRAG_THRESHOLD_TOUCH
+        : DRAG_THRESHOLD_MOUSE
 
     if (!state.moved) {
+      if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) return
+      // Vertical scroll intent — abort drag so the page / touch-pan-y can proceed.
+      if (Math.abs(dy) > Math.abs(dx)) {
+        state.active = false
+        state.pointerId = -1
+        return
+      }
       state.moved = true
       setDragging(true)
-      // Capture only once we are actually dragging
       event.currentTarget.setPointerCapture(event.pointerId)
     }
 
@@ -200,10 +224,10 @@ export function WorkCarousel({ projects, locale }: Props) {
   }
 
   const onClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (!drag.current.moved) return
+    if (!drag.current.suppressClick) return
     event.preventDefault()
     event.stopPropagation()
-    drag.current.moved = false
+    drag.current.suppressClick = false
   }
 
   return (

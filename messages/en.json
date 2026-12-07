@@ -25,6 +25,10 @@
     "motionNoticeBody": "This site runs scroll motion and 3D. If your device struggles, you can dial motion back here — stored only on this device.",
     "motionNoticeReduce": "Reduce motion",
     "motionNoticeKeep": "Keep full motion",
-    "motionNoticeDismiss": "Dismiss notice"
+    "motionNoticeDismiss": "Dismiss notice",
+    "audioNoticeTitle": "Sound",
+    "audioNoticeBody": "Browsers block audio until you tap — especially on mobile. Want a soft ambient bed? Your choice is stored on this device only.",
+    "audioNoticeEnable": "Enable sound",
+    "audioNoticeMute": "Keep muted"
   }
 }
