@@ -13,6 +13,8 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 const nextConfig: NextConfig = {
   output: 'export',
   trailingSlash: true,
+  // Cursor browser / tooling often hits 127.0.0.1 while `next dev` serves localhost.
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   images: {
     unoptimized: true,
     localPatterns: [

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { DeferredCanvas } from '@/components/three/DeferredCanvas'
+import { isCoarsePointer } from '@/lib/device-orientation'
 import {
   completeIntroImmediately,
   markExperienceReady,
@@ -14,8 +15,8 @@ const loadExperience = () =>
   import('@/components/experience/ExperienceScene').then((m) => ({ default: m.ExperienceScene }))
 
 /**
- * Fixed stage — CSS atmosphere is the default desktop backdrop.
- * WebGL only mounts when the resolved budget actually needs a living field.
+ * Fixed stage — CSS wash under the 3D glass morph field.
+ * WebGL mounts on desktop; mobile / reduced stay CSS-still.
  */
 export function ExperienceCanvas() {
   const reduced = useReducedMotion()
@@ -29,22 +30,24 @@ export function ExperienceCanvas() {
     }
 
     const mobile = window.matchMedia('(max-width: 768px)').matches
+    const coarse = isCoarsePointer()
     const saveData =
       'connection' in navigator &&
       Boolean(
         (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
       )
-    const tier = resolveQualityTier({ mobile, saveData, reduced })
+    const tier = resolveQualityTier({ mobile: mobile || coarse, saveData, reduced })
     const budget = resolveRenderBudget(tier)
-    const needsGl = budget.aura || budget.particles > 0 || budget.postFx
+    const needsGl = budget.particles > 0
     setMountGl(needsGl)
-    // CSS-only backdrop: unlock the intro gate without waiting on a canvas
     if (!needsGl) markExperienceReady()
   }, [reduced])
 
+  const still = reduced || !mountGl
+
   return (
     <div
-      className={`experience-stage pointer-events-none fixed inset-0 z-0 overflow-hidden${reduced || !mountGl ? ' experience-stage--still' : ''}`}
+      className={`experience-stage pointer-events-none fixed inset-0 z-0 overflow-hidden${still ? ' experience-stage--still' : ''}`}
       aria-hidden="true"
       data-experience-stage
     >
@@ -56,7 +59,7 @@ export function ExperienceCanvas() {
             load={loadExperience}
             mode="idle"
             delayMs={0}
-            idleTimeoutMs={120}
+            idleTimeoutMs={140}
             allowWhenReduced
             fallback={<div className="experience-fallback absolute inset-0" />}
           />

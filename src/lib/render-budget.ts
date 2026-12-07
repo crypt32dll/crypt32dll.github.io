@@ -3,6 +3,7 @@ import type { QualityTier } from '@/lib/experience-state'
 /** Frame-local GL policy — resolved once from quality, consumed by canvas + PostFX. */
 export type RenderBudget = {
   tier: QualityTier
+  /** >0 mounts ArchitectureAssemblage (instanced cube morph). Count unused for meshes. */
   particles: number
   environment: boolean
   shadows: boolean
@@ -12,7 +13,6 @@ export type RenderBudget = {
   bloomCap: number
   bloomThreshold: number
   multisampling: number
-  /** DoF stays gated off — soft bokeh fought the cube read */
   dof: boolean
   allowChromatic: boolean
   dpr: [number, number]
@@ -21,20 +21,40 @@ export type RenderBudget = {
   vignetteDarkness: number
   /** Continuous RAF vs invalidate-on-scroll — prefer demand for scroll FPS */
   continuous: boolean
-  /** Fullscreen FBM aura — off on balanced/lite so scroll stays CSS-only */
+  /** Fullscreen FBM aura — off; assemblage is the show */
   aura: boolean
   /** Aura shader octave budget */
   auraOctaves: number
 }
 
 /**
- * Desktop default is `balanced`. Continuous RAF + Lenis was the main scroll stutter source.
- * All tiers stay on demand frames; CSS atmosphere covers idle presence.
+ * Desktop `balanced` mounts ArchitectureAssemblage on demand frames.
+ * Lite stays CSS-still (no GL).
  */
 const BUDGETS: Record<QualityTier, RenderBudget> = {
   cinematic: {
     tier: 'cinematic',
-    particles: 48,
+    particles: 1,
+    environment: false,
+    shadows: false,
+    postFx: false,
+    bloomScale: 0,
+    bloomCap: 0,
+    bloomThreshold: 1,
+    multisampling: 0,
+    dof: false,
+    allowChromatic: false,
+    dpr: [1, 1.25],
+    antialias: true,
+    noiseOpacity: 0,
+    vignetteDarkness: 0,
+    continuous: false,
+    aura: false,
+    auraOctaves: 0,
+  },
+  balanced: {
+    tier: 'balanced',
+    particles: 1,
     environment: false,
     shadows: false,
     postFx: false,
@@ -46,26 +66,6 @@ const BUDGETS: Record<QualityTier, RenderBudget> = {
     allowChromatic: false,
     dpr: [1, 1.1],
     antialias: true,
-    noiseOpacity: 0,
-    vignetteDarkness: 0,
-    continuous: false,
-    aura: true,
-    auraOctaves: 2,
-  },
-  balanced: {
-    tier: 'balanced',
-    particles: 0,
-    environment: false,
-    shadows: false,
-    postFx: false,
-    bloomScale: 0,
-    bloomCap: 0,
-    bloomThreshold: 1,
-    multisampling: 0,
-    dof: false,
-    allowChromatic: false,
-    dpr: [1, 1],
-    antialias: false,
     noiseOpacity: 0,
     vignetteDarkness: 0,
     continuous: false,

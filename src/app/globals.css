@@ -290,13 +290,12 @@ html:not(.dark) body::before {
 .experience-stage--still .experience-still,
 html[data-reduce-motion="true"] .experience-still {
   display: block;
-  z-index: 1; /* above opaque WebGL so the frozen field always reads */
+  z-index: 1;
 }
 
-.experience-stage--still .experience-stage__canvas,
-html[data-reduce-motion="true"] .experience-stage__canvas {
-  z-index: 0;
-  opacity: 0.7; /* soft GL under the CSS field */
+.experience-stage--still .atmosphere-field,
+html[data-reduce-motion="true"] .atmosphere-field {
+  display: none;
 }
 
 .experience-stage--still .experience-atmosphere,
@@ -345,9 +344,8 @@ html:not(.dark) .experience-still {
     z-index: 1;
   }
 
-  html:not([data-reduce-motion="false"]) .experience-stage__canvas {
-    z-index: 0;
-    opacity: 0.7;
+  html:not([data-reduce-motion="false"]) .atmosphere-field {
+    display: none;
   }
 
   html:not([data-reduce-motion="false"]) .experience-atmosphere {
@@ -434,23 +432,20 @@ html:not(.dark) .experience-fallback {
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  /* Soft left wash for copy; keep the centered cube assemblage readable */
   background:
-    radial-gradient(
-      ellipse 120% 95% at 18% 36%,
-      color-mix(in srgb, var(--color-paper) 92%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      ellipse 90% 70% at 72% 62%,
-      color-mix(in srgb, var(--color-paper) 48%, transparent),
-      transparent 58%
-    ),
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-paper) 52%, transparent),
-      color-mix(in srgb, var(--color-paper) 28%, transparent) 26%,
-      color-mix(in srgb, var(--color-paper) 38%, transparent) 55%,
-      color-mix(in srgb, var(--color-paper) 58%, transparent)
+      color-mix(in srgb, var(--color-paper) 28%, transparent),
+      transparent 28%,
+      transparent 72%,
+      color-mix(in srgb, var(--color-paper) 32%, transparent)
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-paper) 72%, transparent),
+      color-mix(in srgb, var(--color-paper) 28%, transparent) 30%,
+      transparent 58%
     );
 }
 
@@ -479,15 +474,22 @@ html:not(.dark) .experience-fallback {
 html:not(.dark) .experience-read-scrim {
   background:
     radial-gradient(
-      ellipse 120% 95% at 16% 34%,
+      ellipse 100% 95% at 10% 34%,
       color-mix(in srgb, var(--color-paper) 96%, transparent),
-      transparent 64%
+      transparent 54%
+    ),
+    linear-gradient(
+      108deg,
+      color-mix(in srgb, var(--color-paper) 92%, transparent) 0%,
+      color-mix(in srgb, var(--color-paper) 48%, transparent) 38%,
+      transparent 62%
     ),
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--color-paper) 88%, transparent),
-      color-mix(in srgb, var(--color-paper) 72%, transparent) 40%,
-      color-mix(in srgb, var(--color-paper) 86%, transparent)
+      color-mix(in srgb, var(--color-paper) 70%, transparent),
+      transparent 28%,
+      transparent 72%,
+      color-mix(in srgb, var(--color-paper) 78%, transparent)
     );
 }
 
@@ -656,99 +658,101 @@ html:not(.dark) .copy-over-stage span {
   clip-path: inset(0 0 100% 0);
 }
 
-/* —— Cinematic GSAP overlay (grain / leaks / flares) —— */
-.cinematic-overlay {
+/* —— GSAP architectural light planes (transform/opacity only) —— */
+.atmosphere-field {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   overflow: hidden;
-  mix-blend-mode: screen;
-  opacity: 0.28;
 }
 
-@media (max-width: 768px), (pointer: coarse) {
-  .cinematic-overlay {
-    opacity: 0.12;
-  }
-
-  .cinematic-overlay__grain {
-    opacity: 0.03;
-  }
-
-  .cinematic-overlay__leak,
-  .cinematic-overlay__flare {
-    display: none;
-  }
-}
-
-.cinematic-overlay__leak {
+.atmosphere-field__plane {
   position: absolute;
-  width: min(70vw, 42rem);
-  height: min(70vw, 42rem);
   border-radius: 50%;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+.atmosphere-field__plane--a {
+  top: -18%;
+  right: -12%;
+  width: min(78vw, 44rem);
+  height: min(78vw, 44rem);
   background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--color-accent) 55%, transparent) 0%,
-    color-mix(in srgb, var(--color-accent) 18%, transparent) 42%,
+    circle at 42% 40%,
+    color-mix(in srgb, var(--color-accent) 38%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 12%, transparent) 42%,
     transparent 70%
   );
-  filter: blur(28px);
-  will-change: transform, opacity;
+  mix-blend-mode: screen;
+  opacity: 0.7;
 }
 
-.cinematic-overlay__flare {
-  position: absolute;
-  width: min(48vw, 28rem);
-  height: min(48vw, 28rem);
-  border-radius: 50%;
+.atmosphere-field__plane--b {
+  bottom: -22%;
+  left: -16%;
+  width: min(72vw, 40rem);
+  height: min(72vw, 40rem);
   background: radial-gradient(
-    circle,
-    color-mix(in srgb, #fff 70%, var(--color-accent)) 0%,
-    color-mix(in srgb, var(--color-accent) 35%, transparent) 35%,
+    circle at 55% 45%,
+    color-mix(in srgb, var(--color-accent-soft) 28%, transparent) 0%,
+    color-mix(in srgb, var(--color-ink) 6%, transparent) 46%,
+    transparent 72%
+  );
+  mix-blend-mode: screen;
+  opacity: 0.45;
+}
+
+.atmosphere-field__plane--c {
+  top: 32%;
+  left: 28%;
+  width: min(58vw, 32rem);
+  height: min(58vw, 32rem);
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--color-paper-elevated) 55%, transparent) 0%,
     transparent 68%
   );
-  filter: blur(12px);
+  mix-blend-mode: soft-light;
+  opacity: 0.3;
+}
+
+.atmosphere-field__plane--d {
+  top: 8%;
+  left: 8%;
+  width: min(48vw, 26rem);
+  height: min(48vw, 26rem);
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--color-accent) 18%, transparent) 0%,
+    transparent 65%
+  );
   mix-blend-mode: screen;
-  will-change: transform, opacity;
+  opacity: 0.22;
 }
 
-.cinematic-overlay__grain {
-  position: absolute;
-  inset: -20%;
-  opacity: 0.08;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  animation: cinematic-grain 0.45s steps(3) infinite;
-}
-
-@keyframes cinematic-grain {
-  0% {
-    transform: translate(0, 0);
-  }
-  33% {
-    transform: translate(-1.5%, 1%);
-  }
-  66% {
-    transform: translate(1%, -1.5%);
-  }
-  100% {
-    transform: translate(0, 0);
-  }
-}
-
-html:not(.dark) .cinematic-overlay {
+html:not(.dark) .atmosphere-field__plane--a,
+html:not(.dark) .atmosphere-field__plane--b,
+html:not(.dark) .atmosphere-field__plane--d {
   mix-blend-mode: multiply;
+}
+
+html:not(.dark) .atmosphere-field__plane--a {
   opacity: 0.4;
 }
 
-html[data-reduce-motion="true"] .cinematic-overlay {
-  display: none;
+html:not(.dark) .atmosphere-field__plane--b {
+  opacity: 0.28;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html:not([data-reduce-motion="false"]) .cinematic-overlay {
+html:not(.dark) .atmosphere-field__plane--c {
+  mix-blend-mode: multiply;
+  opacity: 0.35;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .atmosphere-field {
     display: none;
   }
 }
