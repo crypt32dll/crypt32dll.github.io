@@ -265,8 +265,29 @@ export const aboutPage = {
     en: 'Composable frontend architecture',
   } satisfies LocalizedString,
   skillTree: aboutSkillTree,
-  /** Flat list for marquee / JSON-LD — same skills as the tree. */
+  /** Flat list for JSON-LD / reduced marquee — same skills as the tree. */
   stack: aboutSkillTree.flatMap((branch) => [...branch.items]),
+  /** Short strip for the infinite marquee — full stack lives in the skill tree. */
+  marqueeStack: [
+    'Next.js',
+    'React',
+    'TypeScript',
+    'Vue.js',
+    'Nuxt',
+    'Payload CMS',
+    'Sanity',
+    'Storyblok',
+    'Tailwind CSS',
+    'Three.js',
+    'GSAP',
+    'Zod',
+    'Auth0',
+    'Vercel',
+    'SEO',
+    'GEO',
+    'Composable Architecture',
+    'Cursor',
+  ] as const,
   languagesTitle: {
     de: 'Sprachen',
     en: 'Languages',

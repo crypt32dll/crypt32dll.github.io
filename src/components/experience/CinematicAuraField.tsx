@@ -158,6 +158,8 @@ export function CinematicAuraField({ animate, octaves = 3 }: Props) {
     if (experienceState.paused) return
     const living = animate && !experienceState.reduced
     const p = experienceState.smooth
+    const vel = Math.abs(experienceState.scrollVelocity)
+    const scrollingHard = vel > 0.35
     const sizeChanged = lastSize.current.w !== size.width || lastSize.current.h !== size.height
     const progressChanged = Math.abs(p - lastProgress.current) > 0.0008
 
@@ -165,8 +167,12 @@ export function CinematicAuraField({ animate, octaves = 3 }: Props) {
     if (!living && !progressChanged && !sizeChanged && clock.current !== 0) {
       return
     }
+    // During hard scroll keep morph progress but freeze idle time noise
+    if (living && scrollingHard && !progressChanged && !sizeChanged) {
+      return
+    }
 
-    if (living) clock.current += delta
+    if (living) clock.current += scrollingHard ? delta * 0.15 : delta
     else clock.current = p * 8
 
     lastProgress.current = p

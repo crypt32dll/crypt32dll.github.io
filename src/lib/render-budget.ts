@@ -28,7 +28,7 @@ export type RenderBudget = {
 const BUDGETS: Record<QualityTier, RenderBudget> = {
   cinematic: {
     tier: 'cinematic',
-    particles: 240,
+    particles: 160,
     environment: false,
     shadows: false,
     postFx: true,
@@ -37,17 +37,18 @@ const BUDGETS: Record<QualityTier, RenderBudget> = {
     bloomThreshold: 0.7,
     multisampling: 0,
     dof: false,
-    allowChromatic: true,
-    dpr: [1, 1.5],
+    // Chromatic is a full-screen pass — keep it off; bloom+vignette carry the look
+    allowChromatic: false,
+    dpr: [1, 1.25],
     antialias: true,
     noiseOpacity: 0,
     vignetteDarkness: 0.26,
     continuous: true,
-    auraOctaves: 5,
+    auraOctaves: 3,
   },
   balanced: {
     tier: 'balanced',
-    particles: 180,
+    particles: 96,
     environment: false,
     shadows: false,
     postFx: false,
@@ -57,17 +58,17 @@ const BUDGETS: Record<QualityTier, RenderBudget> = {
     multisampling: 0,
     dof: false,
     allowChromatic: false,
-    dpr: [1, 1.25],
+    dpr: [1, 1.15],
     antialias: true,
     noiseOpacity: 0,
     vignetteDarkness: 0,
     continuous: true,
-    auraOctaves: 3,
+    auraOctaves: 2,
   },
   lite: {
     tier: 'lite',
-    // Ambient nebula so the hero feels alive before scroll (reduced forces 0 in scene)
-    particles: 96,
+    // CSS still field covers presence; demand loop avoids fighting scroll on phones
+    particles: 0,
     environment: false,
     shadows: false,
     postFx: false,
@@ -81,8 +82,7 @@ const BUDGETS: Record<QualityTier, RenderBudget> = {
     antialias: false,
     noiseOpacity: 0,
     vignetteDarkness: 0,
-    // Continuous so idle drift runs on the hero without waiting for scroll
-    continuous: true,
+    continuous: false,
     auraOctaves: 2,
   },
 }

@@ -135,20 +135,24 @@ export function SpriteNebula({ count = 160, animate }: Props) {
 
     const base = basePos.current
     const out = scratch
-    const driftAmp = living ? 0.11 * heroBoost : 0
+    // During fast scroll, skip per-particle sin drift — morph + transform only
+    const scrollingHard = vel > 0.35
+    const driftAmp = living && !scrollingHard ? 0.11 * heroBoost : 0
 
-    for (let i = 0; i < count; i++) {
-      const i3 = i * 3
-      const seed = seeds[i]!
-      out[i3] = base[i3]! + Math.sin(time * (0.42 + seed) + seed * 12) * driftAmp
-      out[i3 + 1] =
-        base[i3 + 1]! + Math.cos(time * (0.34 + seed * 0.4) + seed * 8) * driftAmp * 0.85
-      out[i3 + 2] = base[i3 + 2]! + Math.sin(time * 0.28 + seed * 5) * driftAmp * 0.7
+    if (progressChanged || driftAmp > 0 || lastProgress.current < 0) {
+      for (let i = 0; i < count; i++) {
+        const i3 = i * 3
+        const seed = seeds[i]!
+        out[i3] = base[i3]! + Math.sin(time * (0.42 + seed) + seed * 12) * driftAmp
+        out[i3 + 1] =
+          base[i3 + 1]! + Math.cos(time * (0.34 + seed * 0.4) + seed * 8) * driftAmp * 0.85
+        out[i3 + 2] = base[i3 + 2]! + Math.sin(time * 0.28 + seed * 5) * driftAmp * 0.7
+      }
+
+      const attr = geometry.getAttribute('position') as BufferAttribute
+      attr.array.set(out)
+      attr.needsUpdate = true
     }
-
-    const attr = geometry.getAttribute('position') as BufferAttribute
-    attr.array.set(out)
-    attr.needsUpdate = true
 
     const mat = matRef.current ?? material
     const narrow = size.width < 768
@@ -161,8 +165,12 @@ export function SpriteNebula({ count = 160, animate }: Props) {
     const px = experienceState.pointerX
     const py = experienceState.pointerY
     // Continuous idle spin on hero — showcase before first scroll
-    mesh.rotation.y = p * 0.45 + px * 0.12 + time * (0.045 * heroBoost)
-    mesh.rotation.x = -0.06 + py * 0.08 + Math.sin(p * Math.PI) * 0.04 + Math.sin(time * 0.2) * 0.03
+    mesh.rotation.y = p * 0.45 + px * 0.12 + time * (scrollingHard ? 0 : 0.045 * heroBoost)
+    mesh.rotation.x =
+      -0.06 +
+      py * 0.08 +
+      Math.sin(p * Math.PI) * 0.04 +
+      (scrollingHard ? 0 : Math.sin(time * 0.2) * 0.03)
     mesh.position.set(0.2, 0.08 - p * 0.15, -0.35)
     mesh.scale.setScalar((narrow ? 1.0 : 1.12) * (0.96 + 0.08 * heroBoost))
   })

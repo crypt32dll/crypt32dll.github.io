@@ -59,14 +59,23 @@ export function ScrollDirector({ root, enabled }: Props) {
       }
     }
 
+    let raf = 0
+    let pendingX = 0
+    let pendingY = 0
+    const flush = () => {
+      raf = 0
+      setPointer(pendingX, pendingY)
+    }
     const onPointer = (event: PointerEvent) => {
-      setPointer(
-        (event.clientX / window.innerWidth) * 2 - 1,
-        -((event.clientY / window.innerHeight) * 2 - 1),
-      )
+      pendingX = (event.clientX / window.innerWidth) * 2 - 1
+      pendingY = -((event.clientY / window.innerHeight) * 2 - 1)
+      if (!raf) raf = requestAnimationFrame(flush)
     }
     window.addEventListener('pointermove', onPointer, { passive: true })
-    return () => window.removeEventListener('pointermove', onPointer)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('pointermove', onPointer)
+    }
   }, [reduced])
 
   useGSAP(
@@ -148,9 +157,16 @@ export function ScrollDirector({ root, enabled }: Props) {
         gsap.ticker.lagSmoothing(0)
         document.documentElement.classList.add('lenis', 'lenis-smooth')
       } else {
+        let lastY = window.scrollY
+        let lastT = performance.now()
         const onScroll = () => {
           ScrollTrigger.update()
-          setScrollVelocity(0)
+          const now = performance.now()
+          const dy = window.scrollY - lastY
+          const dt = Math.max(1, now - lastT)
+          lastY = window.scrollY
+          lastT = now
+          setScrollVelocity(clampScrollVelocity((dy / dt) * 16))
         }
         window.addEventListener('scroll', onScroll, { passive: true })
         removeNativeScroll = () => window.removeEventListener('scroll', onScroll)
@@ -160,7 +176,8 @@ export function ScrollDirector({ root, enabled }: Props) {
         trigger: el,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.65,
+        // Slightly softer scrub = less mid-scroll work fighting WebGL
+        scrub: 0.85,
         onUpdate: (self) => {
           setScrollProgress(self.progress)
         },
@@ -307,14 +324,14 @@ export function ScrollDirector({ root, enabled }: Props) {
         ScrollTrigger.batch(reveals, {
           start: 'top 86%',
           once: true,
-          interval: 0.12,
-          batchMax: 6,
+          interval: 0.16,
+          batchMax: 4,
           onEnter: (batch) => {
             gsap.to(batch, {
               autoAlpha: 1,
               y: 0,
-              duration: 0.9,
-              stagger: 0.07,
+              duration: 0.85,
+              stagger: 0.05,
               ease: 'power3.out',
               overwrite: 'auto',
             })
@@ -327,14 +344,14 @@ export function ScrollDirector({ root, enabled }: Props) {
           ScrollTrigger.batch(cards, {
             start: 'top 88%',
             once: true,
-            interval: 0.12,
-            batchMax: 6,
+            interval: 0.16,
+            batchMax: 4,
             onEnter: (batch) => {
               gsap.to(batch, {
                 autoAlpha: 1,
                 y: 0,
-                duration: 0.95,
-                stagger: 0.08,
+                duration: 0.85,
+                stagger: 0.05,
                 ease: 'power3.out',
                 overwrite: 'auto',
               })

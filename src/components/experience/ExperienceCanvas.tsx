@@ -1,7 +1,7 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { DeferredCanvas } from '@/components/three/DeferredCanvas'
 import { completeIntroImmediately } from '@/lib/experience-state'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
@@ -24,10 +24,20 @@ const CinematicOverlay = dynamic(
  */
 export function ExperienceCanvas() {
   const reduced = useReducedMotion()
+  const [showOverlay, setShowOverlay] = useState(false)
 
   useEffect(() => {
     if (reduced) completeIntroImmediately()
   }, [reduced])
+
+  useEffect(() => {
+    // Film grain/leak ticker fights scroll on phones — keep it desktop-only
+    const mq = window.matchMedia('(pointer: fine) and (min-width: 769px)')
+    const sync = () => setShowOverlay(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   return (
     <div
@@ -48,7 +58,7 @@ export function ExperienceCanvas() {
           fallback={<div className="experience-fallback absolute inset-0" />}
         />
       </div>
-      {!reduced ? <CinematicOverlay /> : null}
+      {!reduced && showOverlay ? <CinematicOverlay /> : null}
       <div className="experience-read-scrim" />
     </div>
   )
