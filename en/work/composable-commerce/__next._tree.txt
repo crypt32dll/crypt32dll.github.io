@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/35q255t-rm5uq.css","style"]
+:HL["/_next/static/chunks/21yg_tknny093.css","style"]
 :HL["/_next/static/media/archivo_latin_500_normal-s.p.3sl-13f6yep2o.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/archivo_latin_600_normal-s.p.2xrlizciyxkaw.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/space_grotesk_latin_400_normal-s.p.1c6pcavxma0qq.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -7,4 +7,4 @@
 3:[["children",{"s":{"n":"slug","t":"d","k":"composable-commerce","s":[]},"h":96,"c":"$Q4"}]]
 2:[["children",{"s":"work","h":64,"c":"$Q3"}]]
 1:[["children",{"s":{"n":"locale","t":"d","k":"en","s":[]},"h":48,"c":"$Q2"}]]
-0:{"b":"C34dy9pDIuNFJ4QCyNRRT","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"HOIegKv5Yq6sCQlLV2eMz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
