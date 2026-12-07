@@ -130,8 +130,8 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     const styles = getComputedStyle(document.documentElement)
     setThemeTokens({
       ink: styles.getPropertyValue('--color-ink').trim() || '#f2f0eb',
-      accent: styles.getPropertyValue('--color-accent').trim() || '#d4b08a',
-      paper: styles.getPropertyValue('--color-paper').trim() || '#08090c',
+      accent: styles.getPropertyValue('--color-accent').trim() || '#d6b28a',
+      paper: styles.getPropertyValue('--color-paper').trim() || '#07080b',
       dark: resolvedTheme === 'dark',
     })
   }, [

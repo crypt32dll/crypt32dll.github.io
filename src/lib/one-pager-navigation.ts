@@ -24,13 +24,13 @@ export const sections: readonly SectionDef[] = [
   },
   {
     id: 'skills',
-    label: { de: 'Know-how', en: 'Know-how' },
+    label: { de: 'Stack', en: 'Stack' },
     inHeader: true,
     inProgress: true,
   },
   {
     id: 'work',
-    label: { de: 'Arbeit', en: 'Work' },
+    label: { de: 'Systems', en: 'Systems' },
     inHeader: true,
     inProgress: true,
   },
@@ -54,10 +54,28 @@ export const headerNavItems = sections.filter((s) => s.inHeader)
 
 export const progressSections = sections.filter((s) => s.inProgress)
 
+/** Set before client-navigating home so hash survives View Transitions. */
+export const HOME_SECTION_STORAGE_KEY = 'home-section'
+
 export function homeHashHref(locale: string, id: SectionId): string {
   return `/${locale}/#${id}`
 }
 
 export function scrollToSection(id: SectionId, behavior: ScrollBehavior = 'smooth'): void {
   document.getElementById(id)?.scrollIntoView({ behavior })
+}
+
+/** Resolve pending home section from sessionStorage and/or location hash. */
+export function consumeHomeSectionTarget(): SectionId | null {
+  let fromStorage: string | null = null
+  try {
+    fromStorage = sessionStorage.getItem(HOME_SECTION_STORAGE_KEY)
+    if (fromStorage) sessionStorage.removeItem(HOME_SECTION_STORAGE_KEY)
+  } catch {
+    // private mode
+  }
+  const fromHash = typeof window !== 'undefined' ? window.location.hash.replace('#', '') : ''
+  const raw = fromStorage || fromHash
+  if (!raw) return null
+  return (SECTION_IDS as string[]).includes(raw) ? (raw as SectionId) : null
 }

@@ -15,12 +15,13 @@ import { cn } from '@/lib/utils'
 type Props = { locale: Locale }
 
 const nav = [
-  { id: 'skills' as const, kind: 'hash' as const, label: { de: 'Know-how', en: 'Know-how' } },
+  { id: 'skills' as const, kind: 'hash' as const, label: { de: 'Stack', en: 'Stack' } },
+  { id: 'work' as const, kind: 'hash' as const, label: { de: 'Systems', en: 'Systems' } },
   {
-    id: 'work' as const,
+    id: 'archive' as const,
     kind: 'route' as const,
     href: '/work',
-    label: { de: 'Arbeit', en: 'Work' },
+    label: { de: 'Archiv', en: 'Archive' },
   },
   {
     id: 'about' as const,
@@ -48,7 +49,7 @@ export function SiteHeader({ locale }: Props) {
   if (hideOnCaseStudy) return null
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line/50 bg-paper/70 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 bg-paper/82 backdrop-blur-md">
       <div className="container-site flex h-16 items-center justify-between gap-4">
         <Link
           href="/"
@@ -113,11 +114,7 @@ export function SiteHeader({ locale }: Props) {
       </div>
 
       {open ? (
-        <nav
-          id="mobile-nav"
-          className="border-t border-line/60 bg-paper px-4 py-4 md:hidden"
-          aria-label="Mobile"
-        >
+        <nav id="mobile-nav" className="bg-paper px-4 py-4 md:hidden" aria-label="Mobile">
           <ul className="flex flex-col gap-1">
             {nav.map((item) => (
               <li key={item.id}>

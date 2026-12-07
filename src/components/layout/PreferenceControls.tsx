@@ -13,7 +13,7 @@ import { usePreferences } from '@/components/layout/PreferencesProvider'
 import { cn } from '@/lib/utils'
 
 const controlClass =
-  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius)] border border-line text-ink-muted transition-[color,border-color,background-color] duration-200 hover:border-accent hover:text-accent'
+  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-[var(--radius)] border border-transparent bg-paper-elevated/80 text-ink-muted transition-[color,border-color,background-color] duration-200 hover:border-line hover:text-ink'
 
 export function PreferenceControls() {
   const t = useTranslations('Preferences')
@@ -33,7 +33,10 @@ export function PreferenceControls() {
     <div className="flex items-center gap-2">
       <button
         type="button"
-        className={cn(controlClass, themePreference === 'dark' && 'border-accent text-accent')}
+        className={cn(
+          controlClass,
+          themePreference === 'dark' && 'border-accent/70 bg-accent/10 text-accent',
+        )}
         aria-label={`${t('theme')}: ${themeLabel}. ${t('themeToggle')}`}
         aria-pressed={themePreference === 'dark'}
         title={themeLabel}
@@ -44,7 +47,7 @@ export function PreferenceControls() {
 
       <button
         type="button"
-        className={cn(controlClass, !reducedMotion && 'border-accent text-accent')}
+        className={cn(controlClass, !reducedMotion && 'border-accent/70 bg-accent/10 text-accent')}
         aria-label={reducedMotion ? t('motionOn') : t('motionOff')}
         aria-pressed={!reducedMotion}
         title={reducedMotion ? t('motionOn') : t('motionOff')}
@@ -59,7 +62,7 @@ export function PreferenceControls() {
 
       <button
         type="button"
-        className={cn(controlClass, !audioMuted && 'border-accent text-accent')}
+        className={cn(controlClass, !audioMuted && 'border-accent/70 bg-accent/10 text-accent')}
         aria-label={audioMuted ? t('audioOn') : t('audioOff')}
         aria-pressed={!audioMuted}
         title={audioMuted ? t('audioOn') : t('audioOff')}

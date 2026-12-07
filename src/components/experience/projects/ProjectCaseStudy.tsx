@@ -2,21 +2,18 @@
 
 import { ArrowLeft } from '@phosphor-icons/react'
 import { useEffect, useRef, useState, ViewTransition } from 'react'
-import {
-  ProjectExperience,
-  type ProjectSceneId,
-} from '@/components/experience/projects/ProjectExperience'
 import { ProjectCover } from '@/components/projects/ProjectCover'
 import { Button } from '@/components/ui/Button'
 import type { Project } from '@/content/projects'
 import { type Locale, t } from '@/content/types'
 import { Link } from '@/i18n/navigation'
+import { HOME_SECTION_STORAGE_KEY } from '@/lib/one-pager-navigation'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 import { useViewportReveal } from '@/lib/use-viewport-reveal'
 import { whenHeroCopyCanReveal } from '@/lib/view-transition-ready'
 
 /** Keep in sync with `hero-copy-reveal` duration in globals.css */
-const HERO_COPY_MS = 720
+const HERO_COPY_MS = 520
 
 type Props = {
   project: Project
@@ -27,7 +24,6 @@ export function ProjectCaseStudy({ project, locale }: Props) {
   const root = useRef<HTMLElement>(null)
   const copyRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
-  const sceneId = project.sceneId as ProjectSceneId | undefined
   const sharedName = `project-${project.slug}`
   const [bodyRevealReady, setBodyRevealReady] = useState(reduced)
 
@@ -86,9 +82,16 @@ export function ProjectCaseStudy({ project, locale }: Props) {
 
   useViewportReveal(root, `${project.slug}-${bodyRevealReady ? 'go' : 'wait'}`, {
     enabled: !reduced && bodyRevealReady,
-    // Reveal as soon as the block enters the lower viewport — not after a deep scroll.
     threshold: 0.88,
   })
+
+  const markReturnToWork = () => {
+    try {
+      sessionStorage.setItem(HOME_SECTION_STORAGE_KEY, 'work')
+    } catch {
+      // private mode
+    }
+  }
 
   return (
     <article ref={root} className="pb-24">
@@ -110,18 +113,17 @@ export function ProjectCaseStudy({ project, locale }: Props) {
 
         <div ref={copyRef} className="container-site relative z-10" data-project-hero-copy>
           <Link
-            href="/work"
+            href="/"
             transitionTypes={['nav-back']}
+            onClick={markReturnToWork}
             className="inline-flex min-h-11 items-center gap-2 font-display text-sm text-ink/80 transition-colors hover:text-accent"
             data-cursor="magnetic"
           >
             <ArrowLeft className="size-4" weight="bold" />
-            {locale === 'de' ? 'Alle Projekte' : 'All projects'}
+            {locale === 'de' ? 'Zur Startseite' : 'Back to home'}
           </Link>
 
-          <p className="mt-4 font-display text-xs font-semibold uppercase tracking-[0.18em] text-accent md:mt-10">
-            {t(project.role, locale)}
-          </p>
+          <p className="mt-4 text-sm text-accent md:mt-10">{t(project.role, locale)}</p>
           <h1 className="mt-2 max-w-[16ch] font-display text-[clamp(2rem,8vw,4.5rem)] font-semibold leading-[0.98] tracking-[-0.03em] text-ink md:mt-3">
             {t(project.title, locale)}
           </h1>
@@ -161,9 +163,7 @@ export function ProjectCaseStudy({ project, locale }: Props) {
           </div>
           <aside data-case-reveal className="space-y-6">
             <div>
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                Stack
-              </p>
+              <p className="text-sm text-accent">Stack</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {project.stack.map((tech) => (
                   <li
@@ -189,15 +189,6 @@ export function ProjectCaseStudy({ project, locale }: Props) {
           </aside>
         </div>
       </div>
-
-      {sceneId ? (
-        <div
-          data-case-reveal
-          className="relative mt-14 aspect-[21/9] overflow-hidden rounded-[var(--radius)] border border-line/60 bg-paper-elevated/40 md:mt-20"
-        >
-          <ProjectExperience sceneId={sceneId} className="absolute inset-0 h-full w-full" />
-        </div>
-      ) : null}
     </article>
   )
 }

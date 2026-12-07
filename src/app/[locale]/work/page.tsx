@@ -16,11 +16,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     locale,
     path: 'work',
-    title: locale === 'de' ? 'Arbeit' : 'Work',
+    title: locale === 'de' ? 'Projektarchiv' : 'Project archive',
     description:
       locale === 'de'
-        ? 'Ausgewählte Projekte — composable Systeme, Structured Content, Frontend Platforms.'
-        : 'Selected work — composable systems, structured content, frontend platforms.',
+        ? 'Archiv aller Case Studies: composable Systeme, Structured Content, Frontend Platforms.'
+        : 'Archive of all case studies: composable systems, structured content, frontend platforms.',
   })
 }
 
@@ -33,10 +33,8 @@ export default async function WorkIndexPage({ params }: Props) {
     <div className="pb-24 pt-28">
       <div className="container-site">
         <header className="max-w-2xl">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-accent">
-            {t(copy.title, locale)}
-          </p>
-          <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,4rem)] font-semibold text-ink">
+          <p className="text-sm text-ink-muted">{t(copy.title, locale)}</p>
+          <h1 className="mt-3 font-display text-[clamp(2.4rem,6vw,4rem)] font-semibold text-ink">
             {t(copy.intro, locale)}
           </h1>
         </header>

@@ -22,11 +22,11 @@ import '../globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://crypt32dll.github.io'),
   title: {
-    default: 'Fabian Schultz-Fademrecht — Frontend Architect',
+    default: 'Fabian Schultz-Fademrecht · Frontend & Solution Architect',
     template: '%s · Fabian Schultz-Fademrecht',
   },
   description:
-    'Senior Frontend Developer & Frontend Architect. Composable architectures, structured content, Next.js, Payload CMS.',
+    'Frontend & Solution Architect. Composable architectures, structured content, Next.js, Payload CMS.',
   icons: {
     icon: [{ url: '/favicon.png', type: 'image/png', sizes: '64x64' }],
     apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],

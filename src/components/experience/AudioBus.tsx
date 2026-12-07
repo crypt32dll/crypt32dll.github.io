@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { usePreferences } from '@/components/layout/PreferencesProvider'
 import { setAmbientMutedFlag, startAmbient, stopAmbient } from '@/lib/ambient-audio'
-import { experienceState } from '@/lib/experience-state'
+import { experienceState, onActiveChapterChange } from '@/lib/experience-state'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 
 function getAudioContext(): AudioContext {
@@ -69,7 +69,7 @@ export { startAmbient, stopAmbient }
 export function AudioBus() {
   const { audioMuted } = usePreferences()
   const reduced = useReducedMotion()
-  const lastChapter = useRef(experienceState.activeChapter)
+  const ready = useRef(false)
 
   useEffect(() => {
     experienceState.audioMuted = audioMuted
@@ -79,23 +79,30 @@ export function AudioBus() {
       void stopAmbient()
       return
     }
-    // Only resume after an explicit unmute — browsers block autoplay anyway
     void startAmbient()
   }, [audioMuted, reduced])
 
   useEffect(() => {
-    if (reduced || audioMuted) return
-
-    let raf = 0
-    const tick = () => {
-      if (experienceState.activeChapter !== lastChapter.current) {
-        lastChapter.current = experienceState.activeChapter
-        if (!experienceState.audioMuted) playWhoosh(0.85)
-      }
-      raf = requestAnimationFrame(tick)
+    if (reduced || audioMuted) {
+      ready.current = false
+      return
     }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
+
+    // Skip the first emission so mount doesn't whoosh.
+    ready.current = false
+    const id = window.setTimeout(() => {
+      ready.current = true
+    }, 400)
+
+    const unsubscribe = onActiveChapterChange(() => {
+      if (!ready.current || experienceState.audioMuted) return
+      playWhoosh(0.85)
+    })
+
+    return () => {
+      window.clearTimeout(id)
+      unsubscribe()
+    }
   }, [reduced, audioMuted])
 
   useEffect(() => {

@@ -56,15 +56,37 @@ export function IntroLoader({ locale, onComplete }: Props) {
       return
     }
 
+    // Returning from a case study in the same session — don't replay the gate.
+    if (experienceState.unveiled) {
+      setIntroScale(1)
+      onComplete()
+      setDismissed(true)
+      return
+    }
+
     started.current = performance.now()
     let raf = 0
+    let lastShown = -1
+
+    const easeIntroScale = () => {
+      const from = experienceState.introScale
+      const start = performance.now()
+      const dur = 520
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / dur)
+        const eased = 1 - (1 - t) ** 3
+        setIntroScale(from + (1 - from) * eased)
+        if (t < 1) raf = requestAnimationFrame(step)
+      }
+      raf = requestAnimationFrame(step)
+    }
 
     const finish = () => {
       if (exiting.current) return
       exiting.current = true
       setPercent(100)
       setLoadProgress(1)
-      setIntroScale(1)
+      easeIntroScale()
       setLeaving(true)
     }
 
@@ -76,7 +98,12 @@ export function IntroLoader({ locale, onComplete }: Props) {
       const soft = Math.min(0.92, elapsed / MAX_HOLD_S)
       const next = Math.max(experienceState.loadProgress, soft)
       setLoadProgress(next)
-      setPercent(Math.min(99, Math.round(next * 100)))
+      const shown = Math.min(99, Math.round(next * 100))
+      // Avoid React setState every frame — throttle meter UI.
+      if (shown !== lastShown) {
+        lastShown = shown
+        setPercent(shown)
+      }
 
       const ready = experienceState.ready
       if ((ready && elapsed >= MIN_HOLD_S) || elapsed >= MAX_HOLD_S) {

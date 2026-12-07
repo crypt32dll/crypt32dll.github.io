@@ -1,9 +1,13 @@
 'use client'
 
-import { type ReactNode, useEffect, useRef } from 'react'
+import { useGSAP } from '@gsap/react'
+import gsap from 'gsap'
+import { type ReactNode, useRef } from 'react'
 import { useFinePointer } from '@/lib/use-fine-pointer'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 import { cn } from '@/lib/utils'
+
+gsap.registerPlugin(useGSAP)
 
 type MagneticProps = {
   children: ReactNode
@@ -11,47 +15,40 @@ type MagneticProps = {
   strength?: number
 }
 
-/** Pointer pull — fine pointers only. GSAP loads on demand. */
+/** Pointer pull — fine pointers only. quickTo reuses one tween (GSAP perf). */
 export function Magnetic({ children, className, strength = 0.35 }: MagneticProps) {
   const root = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const fine = useFinePointer()
 
-  useEffect(() => {
-    const el = root.current
-    if (!el || reduced || !fine) return
+  useGSAP(
+    () => {
+      const el = root.current
+      if (!el || reduced || !fine) return
 
-    let cancelled = false
-    let onMove: ((e: PointerEvent) => void) | undefined
-    let onLeave: (() => void) | undefined
+      const xTo = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' })
+      const yTo = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' })
 
-    void import('gsap').then(({ default: gsap }) => {
-      if (cancelled || !root.current) return
-      const node = root.current
-      onMove = (e: PointerEvent) => {
-        const rect = node.getBoundingClientRect()
-        const x = e.clientX - rect.left - rect.width / 2
-        const y = e.clientY - rect.top - rect.height / 2
-        gsap.to(node, {
-          x: x * strength,
-          y: y * strength,
-          duration: 0.45,
-          ease: 'power3.out',
-        })
+      const onMove = (e: PointerEvent) => {
+        const rect = el.getBoundingClientRect()
+        xTo((e.clientX - rect.left - rect.width / 2) * strength)
+        yTo((e.clientY - rect.top - rect.height / 2) * strength)
       }
-      onLeave = () => {
-        gsap.to(node, { x: 0, y: 0, duration: 0.55, ease: 'power3.out' })
+      const onLeave = () => {
+        xTo(0)
+        yTo(0)
       }
-      node.addEventListener('pointermove', onMove)
-      node.addEventListener('pointerleave', onLeave)
-    })
 
-    return () => {
-      cancelled = true
-      if (onMove) el.removeEventListener('pointermove', onMove)
-      if (onLeave) el.removeEventListener('pointerleave', onLeave)
-    }
-  }, [reduced, fine, strength])
+      el.addEventListener('pointermove', onMove)
+      el.addEventListener('pointerleave', onLeave)
+      return () => {
+        el.removeEventListener('pointermove', onMove)
+        el.removeEventListener('pointerleave', onLeave)
+        gsap.set(el, { clearProps: 'transform' })
+      }
+    },
+    { scope: root, dependencies: [reduced, fine, strength], revertOnUpdate: true },
+  )
 
   return (
     <div

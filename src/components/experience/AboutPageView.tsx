@@ -1,5 +1,6 @@
 'use client'
 
+import { SkillTree } from '@/components/experience/SkillTree'
 import { AboutPortrait } from '@/components/layout/AboutPortrait'
 import type { aboutPage } from '@/content/pages'
 import { site } from '@/content/site'
@@ -18,10 +19,8 @@ export function AboutPageView({ locale, about }: Props) {
       <div className="container-site">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
           <div>
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-accent">
-              {site.name}
-            </p>
-            <h1 className="mt-4 font-display text-[clamp(2.4rem,6vw,4rem)] font-semibold text-ink">
+            <p className="text-sm text-ink-muted">{site.name}</p>
+            <h1 className="mt-3 font-display text-[clamp(2.4rem,6vw,4rem)] font-semibold text-ink">
               {t(about.title, locale)}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-ink/90">{t(about.intro, locale)}</p>
@@ -35,16 +34,10 @@ export function AboutPageView({ locale, about }: Props) {
           <h2 className="font-display text-2xl font-semibold text-ink">
             {t(about.timelineTitle, locale)}
           </h2>
-          <ol className="mt-8 space-y-0 border-l border-line">
+          <ol className="mt-8 space-y-0 border-l-2 border-accent/50">
             {about.timeline.map((item) => (
               <li key={item.period} className="relative py-8 pl-8 first:pt-0">
-                <span
-                  className="absolute top-10 left-[-4px] size-2 rounded-full bg-accent first:top-2"
-                  aria-hidden
-                />
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                  {item.period}
-                </p>
+                <p className="text-sm text-accent">{item.period}</p>
                 <h3 className="mt-2 font-display text-xl font-semibold text-ink">
                   {t(item.title, locale)}
                 </h3>
@@ -65,9 +58,7 @@ export function AboutPageView({ locale, about }: Props) {
             <ul className="mt-6 space-y-6">
               {about.education.map((item) => (
                 <li key={item.period} className="border-t border-line/80 pt-5">
-                  <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-accent">
-                    {item.period}
-                  </p>
+                  <p className="text-sm text-accent">{item.period}</p>
                   <p className="mt-2 font-display font-semibold text-ink">
                     {t(item.title, locale)}
                   </p>
@@ -94,21 +85,13 @@ export function AboutPageView({ locale, about }: Props) {
           </div>
         </div>
 
-        <div className="mt-16">
-          <h2 className="font-display text-2xl font-semibold text-ink">
-            {t(about.stackTitle, locale)}
-          </h2>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {about.stack.map((tech) => (
-              <li
-                key={tech}
-                className="border border-line bg-paper-elevated/60 px-3 py-2 font-display text-sm font-medium text-ink"
-              >
-                {tech}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <SkillTree
+          locale={locale}
+          title={about.skillTreeTitle}
+          root={about.skillTreeRoot}
+          branches={about.skillTree}
+          className="mt-16"
+        />
       </div>
     </div>
   )

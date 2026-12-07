@@ -4,50 +4,71 @@ export const homepage = {
   hero: {
     brand: 'Fabian Schultz-Fademrecht',
     headline: {
-      de: 'Skalierbare Frontends. Composable by design.',
-      en: 'Scalable frontends. Composable by design.',
+      de: 'Frontend-Systeme, die sich skalieren lassen. Nicht nur Screens.',
+      en: 'Frontend systems that scale. Not just screens.',
     } satisfies LocalizedString,
     subline: {
-      de: 'Senior Frontend Developer & Frontend Architect. Ich baue API-first Systeme aus Next.js, Headless CMS und klaren Schnittstellen.',
-      en: 'Senior Frontend Developer & Frontend Architect. I build API-first systems from Next.js, headless CMS, and clean interfaces.',
+      de: 'Frontend & Solution Architect. Ich orchestriere Next.js, Headless CMS und Schnittstellen zu composable Plattformen. Messbar, wartbar, vendor-frei.',
+      en: 'Frontend & Solution Architect. I orchestrate Next.js, headless CMS, and interfaces into composable platforms. Measurable, maintainable, vendor-free.',
     } satisfies LocalizedString,
     primaryCta: {
-      de: 'Projekte ansehen',
-      en: 'View work',
+      de: 'Case Studies öffnen',
+      en: 'Open case studies',
     } satisfies LocalizedString,
     secondaryCta: {
       de: 'LinkedIn',
       en: 'LinkedIn',
     } satisfies LocalizedString,
   },
+  manifesto: {
+    de: 'Architektur entscheidet, bevor der erste Pixel gerendert wird.',
+    en: 'Architecture decides before the first pixel renders.',
+  } satisfies LocalizedString,
+  metrics: [
+    {
+      value: 15,
+      suffix: '+',
+      label: { de: 'Jahre Software', en: 'Years in software' },
+    },
+    {
+      value: 40,
+      suffix: '+',
+      label: { de: 'Produktfrontends', en: 'Product frontends' },
+    },
+    {
+      value: 6,
+      suffix: '',
+      label: { de: 'Kern-Disziplinen', en: 'Core disciplines' },
+    },
+  ],
   skillsTitle: {
-    de: 'Know-how',
-    en: 'Know-how',
+    de: 'Capability Stack',
+    en: 'Capability stack',
   } satisfies LocalizedString,
   skillsIntro: {
-    de: 'Rund 15 Jahre Softwareentwicklung — von Web und Daten bis composable Systeme.',
-    en: 'About 15 years in software — from web and data to composable systems.',
+    de: 'Sechs Disziplinen, die Frontends zu Plattformen machen.',
+    en: 'Six disciplines that turn frontends into platforms.',
   } satisfies LocalizedString,
   skills: [
     {
       title: { de: 'Composable Architecture', en: 'Composable Architecture' },
       body: {
-        de: 'Frontend, CMS, Commerce und Auth entkoppeln — Systeme reden über APIs, nicht über implizite Abhängigkeiten.',
-        en: 'Decouple frontend, CMS, commerce, and auth — systems talk through APIs, not implicit dependencies.',
+        de: 'Frontend, CMS, Commerce und Auth entkoppeln. Systeme reden über APIs, nicht über implizite Abhängigkeiten.',
+        en: 'Decouple frontend, CMS, commerce, and auth. Systems talk through APIs, not implicit dependencies.',
       },
     },
     {
       title: { de: 'Structured Content & CMS', en: 'Structured Content & CMS' },
       body: {
-        de: 'Content wie Daten modellieren: Payload CMS, Sanity, Storyblok — typisierte Schemas, Page Builder und Mehrkanal-Ausspielung.',
-        en: 'Model content like data: Payload CMS, Sanity, Storyblok — typed schemas, page builders, and multi-channel delivery.',
+        de: 'Content wie Daten modellieren: Payload CMS, Sanity, Storyblok. Typisierte Schemas, Page Builder und Mehrkanal-Ausspielung.',
+        en: 'Model content like data: Payload CMS, Sanity, Storyblok. Typed schemas, page builders, and multi-channel delivery.',
       },
     },
     {
       title: { de: 'SEO & GEO', en: 'SEO & GEO' },
       body: {
-        de: 'Technisches SEO, strukturierte Daten (JSON-LD), Sitemaps und Generative Engine Optimization — Inhalte so aufbereiten, dass Menschen und KI-Systeme sie finden und zitieren.',
-        en: 'Technical SEO, structured data (JSON-LD), sitemaps, and Generative Engine Optimization — content structured so people and AI systems can find and cite it.',
+        de: 'Technisches SEO, strukturierte Daten (JSON-LD), Sitemaps und Generative Engine Optimization. Inhalte so aufbereiten, dass Menschen und KI-Systeme sie finden und zitieren.',
+        en: 'Technical SEO, structured data (JSON-LD), sitemaps, and Generative Engine Optimization. Content structured so people and AI systems can find and cite it.',
       },
     },
     {
@@ -60,25 +81,25 @@ export const homepage = {
     {
       title: { de: 'Motion & 3D', en: 'Motion & 3D' },
       body: {
-        de: 'Gezielte Motion und WebGL mit Three.js / React Three Fiber — Präsenz ohne Ballast, inkl. prefers-reduced-motion.',
-        en: 'Intentional motion and WebGL with Three.js / React Three Fiber — presence without bloat, including prefers-reduced-motion.',
+        de: 'Gezielte Motion und WebGL mit Three.js / React Three Fiber. Präsenz ohne Ballast, inkl. prefers-reduced-motion.',
+        en: 'Intentional motion and WebGL with Three.js / React Three Fiber. Presence without bloat, including prefers-reduced-motion.',
       },
     },
     {
       title: { de: 'Modern Stack', en: 'Modern Stack' },
       body: {
-        de: 'TypeScript, Next.js, React, Vue.js, Tailwind, Zod, i18n, Static Export / GitHub Pages und Vercel — Tech-Freedom statt Vendor-Lock-in.',
-        en: 'TypeScript, Next.js, React, Vue.js, Tailwind, Zod, i18n, static export / GitHub Pages, and Vercel — tech freedom over vendor lock-in.',
+        de: 'TypeScript, Next.js, React, Vue.js, Tailwind, Zod, i18n, Static Export / GitHub Pages und Vercel. Tech-Freedom statt Vendor-Lock-in.',
+        en: 'TypeScript, Next.js, React, Vue.js, Tailwind, Zod, i18n, static export / GitHub Pages, and Vercel. Tech freedom over vendor lock-in.',
       },
     },
   ],
   workTitle: {
-    de: 'Ausgewählte Arbeit',
-    en: 'Selected work',
+    de: 'Selected Systems',
+    en: 'Selected systems',
   } satisfies LocalizedString,
   workIntro: {
-    de: 'Case Studies aus Architektur, Content-Modellierung und Plattform-Arbeit.',
-    en: 'Case studies from architecture, content modeling, and platform work.',
+    de: 'Vier Case Studies zu Commerce, Content, Platform und Performance.',
+    en: 'Four case studies across commerce, content, platform, and performance.',
   } satisfies LocalizedString,
   workCta: {
     de: 'Alle Projekte',
@@ -100,15 +121,54 @@ export const homepage = {
   },
 }
 
+const aboutSkillTree = [
+  {
+    label: { de: 'Sprachen & Runtime', en: 'Languages & runtime' } satisfies LocalizedString,
+    items: ['TypeScript', 'JavaScript'],
+  },
+  {
+    label: { de: 'UI Frameworks', en: 'UI frameworks' } satisfies LocalizedString,
+    items: ['React', 'Next.js', 'Vue.js'],
+  },
+  {
+    label: { de: 'Headless CMS', en: 'Headless CMS' } satisfies LocalizedString,
+    items: ['Payload CMS', 'Sanity', 'Storyblok'],
+  },
+  {
+    label: { de: 'Design & Motion', en: 'Design & motion' } satisfies LocalizedString,
+    items: ['Tailwind CSS', 'Three.js'],
+  },
+  {
+    label: { de: 'Contracts & i18n', en: 'Contracts & i18n' } satisfies LocalizedString,
+    items: ['Zod', 'next-intl'],
+  },
+  {
+    label: { de: 'Discoverability', en: 'Discoverability' } satisfies LocalizedString,
+    items: ['SEO', 'GEO', 'JSON-LD', 'Core Web Vitals'],
+  },
+  {
+    label: { de: 'Quality & Tooling', en: 'Quality & tooling' } satisfies LocalizedString,
+    items: ['Biome', 'Vitest'],
+  },
+  {
+    label: { de: 'Delivery', en: 'Delivery' } satisfies LocalizedString,
+    items: ['GitHub Pages', 'Vercel', 'Jamstack'],
+  },
+  {
+    label: { de: 'Architecture', en: 'Architecture' } satisfies LocalizedString,
+    items: ['Composable Architecture', 'Frontend Performance'],
+  },
+] as const
+
 export const aboutPage = {
   title: { de: 'Über mich', en: 'About' } satisfies LocalizedString,
   metaTitle: {
-    de: 'Über mich — Frontend Architect',
-    en: 'About — Frontend Architect',
+    de: 'Über mich: Frontend & Solution Architect',
+    en: 'About: Frontend & Solution Architect',
   } satisfies LocalizedString,
   intro: {
-    de: 'Ich entwickle skalierbare Web- und Datenanwendungen mit Fokus auf moderne Frontend-Architekturen, Structured Content und composable Systeme.',
-    en: 'I build scalable web and data applications with a focus on modern frontend architectures, structured content, and composable systems.',
+    de: 'Ich verbinde Frontend-Architektur mit Solution Design: Schnittstellen, Content-Modelle und Delivery so schneiden, dass Teams unabhängig liefern. Ohne Vendor-Lock-in.',
+    en: 'I connect frontend architecture with solution design: cutting interfaces, content models, and delivery so teams ship independently. Without vendor lock-in.',
   } satisfies LocalizedString,
   timelineTitle: {
     de: 'Werdegang',
@@ -116,18 +176,18 @@ export const aboutPage = {
   } satisfies LocalizedString,
   timeline: [
     {
-      period: '2015 — heute',
+      period: '2015 bis heute',
       title: {
         de: 'Senior Frontend Developer | Frontend Architect',
         en: 'Senior Frontend Developer | Frontend Architect',
       },
       body: {
-        de: 'Architektur und Umsetzung skalierbarer Frontends, Headless-Integrationen und Content-Plattformen für Enterprise-Kunden.',
-        en: 'Architecture and delivery of scalable frontends, headless integrations, and content platforms for enterprise clients.',
+        de: 'Architektur und Umsetzung skalierbarer Frontends, Headless-Integrationen und Content-Plattformen. Von Discovery bis Production-Hardening.',
+        en: 'Architecture and delivery of scalable frontends, headless integrations, and content platforms. From discovery to production hardening.',
       },
     },
     {
-      period: '2014 — 2014',
+      period: '2014',
       title: { de: 'Frontend Developer', en: 'Frontend Developer' },
       org: 'Pixelgenau Consulting GmbH',
       body: {
@@ -136,7 +196,7 @@ export const aboutPage = {
       },
     },
     {
-      period: '2012 — 2014',
+      period: '2012 bis 2014',
       title: { de: 'Junior Developer', en: 'Junior Developer' },
       org: 'EOL Intermedia GmbH',
       body: {
@@ -151,15 +211,15 @@ export const aboutPage = {
   } satisfies LocalizedString,
   education: [
     {
-      period: '2009 — 2012',
+      period: '2009 bis 2012',
       title: {
         de: 'Fachinformatiker Anwendungsentwicklung',
-        en: 'IT Specialist — Application Development',
+        en: 'IT Specialist, Application Development',
       },
       org: 'Hochtaunusschule Oberursel',
     },
     {
-      period: '2006 — 2009',
+      period: '2006 bis 2009',
       title: {
         de: 'Assistent Informatik (Wirtschaftsinformatik)',
         en: 'IT Assistant (Business Informatics)',
@@ -171,31 +231,17 @@ export const aboutPage = {
     de: 'Technologie',
     en: 'Technology',
   } satisfies LocalizedString,
-  stack: [
-    'TypeScript',
-    'JavaScript',
-    'React',
-    'Next.js',
-    'Vue.js',
-    'Payload CMS',
-    'Sanity',
-    'Storyblok',
-    'Tailwind CSS',
-    'Three.js',
-    'Zod',
-    'next-intl',
-    'SEO',
-    'GEO',
-    'JSON-LD',
-    'Core Web Vitals',
-    'Biome',
-    'Vitest',
-    'GitHub Pages',
-    'Vercel',
-    'Jamstack',
-    'Composable Architecture',
-    'Frontend Performance',
-  ],
+  skillTreeTitle: {
+    de: 'Skill Tree',
+    en: 'Skill tree',
+  } satisfies LocalizedString,
+  skillTreeRoot: {
+    de: 'Composable Frontend Architecture',
+    en: 'Composable frontend architecture',
+  } satisfies LocalizedString,
+  skillTree: aboutSkillTree,
+  /** Flat list for marquee / JSON-LD — same skills as the tree. */
+  stack: aboutSkillTree.flatMap((branch) => [...branch.items]),
   languagesTitle: {
     de: 'Sprachen',
     en: 'Languages',
@@ -207,14 +253,14 @@ export const aboutPage = {
 }
 
 export const workPage = {
-  title: { de: 'Arbeit', en: 'Work' } satisfies LocalizedString,
+  title: { de: 'Projektarchiv', en: 'Project archive' } satisfies LocalizedString,
   metaTitle: {
-    de: 'Projekte & Case Studies',
-    en: 'Projects & Case Studies',
+    de: 'Projektarchiv: alle Case Studies',
+    en: 'Project archive: all case studies',
   } satisfies LocalizedString,
   intro: {
-    de: 'Ausgewählte Projekte aus Architektur, Content und Plattform.',
-    en: 'Selected projects across architecture, content, and platform work.',
+    de: 'Vollständige Übersicht aller Case Studies. Die Startseite zeigt die Auswahl im Kontext. Hier findest du jedes Projekt als Liste.',
+    en: 'Full list of every case study. The home page shows the selection in context. Here you get each project as an archive.',
   } satisfies LocalizedString,
 }
 

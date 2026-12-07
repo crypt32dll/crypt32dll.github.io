@@ -18,7 +18,6 @@ import {
 import { progressSections, type SectionId, scrollToSection } from '@/lib/one-pager-navigation'
 import {
   clampScrollVelocity,
-  planChapterPins,
   readDocumentProgress,
   splitHeadlineWords,
 } from '@/lib/scroll/adapters'
@@ -32,7 +31,8 @@ type Props = {
 }
 
 /**
- * Composes Lenis + ScrollTrigger. Pure math / pin plans live in `@/lib/scroll/adapters`.
+ * Continuous scroll director — Lenis + ScrollTrigger.
+ * GSAP best practices: transform/autoAlpha, timelines, batch, matchMedia, cleanup.
  */
 export function ScrollDirector({ root, enabled }: Props) {
   const reduced = useReducedMotion()
@@ -77,8 +77,12 @@ export function ScrollDirector({ root, enabled }: Props) {
       const chapters = gsap.utils.toArray<HTMLElement>('[data-chapter]', el)
 
       if (reduced) {
-        chapters.forEach((chapter) => {
-          gsap.set(chapter.querySelectorAll('[data-reveal]'), { clearProps: 'all' })
+        gsap.set(el.querySelectorAll('[data-reveal], [data-reveal-clip]'), {
+          clearProps: 'all',
+        })
+        el.querySelectorAll<HTMLElement>('[data-metric-value]').forEach((node) => {
+          const target = Number(node.dataset.metricTarget) || 0
+          node.textContent = String(target)
         })
 
         const syncProgress = () => {
@@ -117,17 +121,17 @@ export function ScrollDirector({ root, enabled }: Props) {
       }
 
       const coarse = window.matchMedia('(pointer: coarse)').matches
-      const narrow = window.matchMedia('(max-width: 768px)').matches
-
       let lenis: Lenis | null = null
       let ticker: ((time: number) => void) | null = null
       let removeNativeScroll: (() => void) | null = null
+      let refreshTimer = 0
 
       if (!coarse) {
         lenis = new Lenis({
           smoothWheel: true,
-          touchMultiplier: 1.25,
-          lerp: 0.1,
+          touchMultiplier: 1.2,
+          lerp: 0.12,
+          wheelMultiplier: 1,
         })
 
         lenis.on('scroll', () => {
@@ -136,15 +140,14 @@ export function ScrollDirector({ root, enabled }: Props) {
           setScrollVelocity(clampScrollVelocity(v))
         })
 
+        // Lenis + GSAP: disable lagSmoothing so scroll and tweens stay in sync
         ticker = (time: number) => {
           lenis?.raf(time * 1000)
         }
         gsap.ticker.add(ticker)
-        // Allow GSAP to skip catch-up when a frame hitches — feels smoother than lagSmoothing(0)
-        gsap.ticker.lagSmoothing(500, 33)
+        gsap.ticker.lagSmoothing(0)
         document.documentElement.classList.add('lenis', 'lenis-smooth')
       } else {
-        // Native touch scrolling — Lenis fights rubber-band + browser chrome resize
         const onScroll = () => {
           ScrollTrigger.update()
           setScrollVelocity(0)
@@ -157,28 +160,53 @@ export function ScrollDirector({ root, enabled }: Props) {
         trigger: el,
         start: 'top top',
         end: 'bottom bottom',
-        scrub: 0.85,
+        scrub: 0.65,
         onUpdate: (self) => {
           setScrollProgress(self.progress)
         },
       })
 
-      // Vertical chapter pins are costly on mobile (address-bar resize / overscroll)
-      if (!narrow) {
-        const pinPlan = planChapterPins(CHAPTER_SCRIPT)
-        for (const plan of pinPlan) {
-          const chapter = el.querySelector<HTMLElement>(`[data-chapter="${plan.id}"]`)
-          if (!chapter) continue
-          ScrollTrigger.create({
-            trigger: chapter,
-            start: 'top top',
-            end: plan.end,
-            pin: true,
-            scrub: 0.65,
-            anticipatePin: 1,
-          })
-        }
+      const manifestoLine = el.querySelector<HTMLElement>('[data-manifesto-line]')
+      if (manifestoLine) {
+        gsap.fromTo(
+          manifestoLine,
+          { autoAlpha: 0.2, y: 48 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: manifestoLine,
+              start: 'clamp(top 88%)',
+              end: 'clamp(top 40%)',
+              scrub: 0.7,
+            },
+          },
+        )
       }
+
+      // Responsive parallax — matchMedia refreshes on breakpoint change
+      const mm = gsap.matchMedia()
+      mm.add('(min-width: 769px)', () => {
+        el.querySelectorAll<HTMLElement>('[data-parallax-depth]').forEach((node) => {
+          const depth = Number(node.dataset.parallaxDepth) || 0.1
+          const travel = Math.min(100, Math.max(28, depth * 420))
+          gsap.fromTo(
+            node,
+            { y: travel * 0.4 },
+            {
+              y: -travel * 0.5,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: node,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.7,
+              },
+            },
+          )
+        })
+      })
 
       for (const def of CHAPTER_SCRIPT) {
         const chapter = el.querySelector<HTMLElement>(`[data-chapter="${def.id}"]`)
@@ -203,80 +231,132 @@ export function ScrollDirector({ root, enabled }: Props) {
       }
 
       chapters.forEach((chapter) => {
-        const reveals = chapter.querySelectorAll<HTMLElement>('[data-reveal]')
+        const reveals = gsap.utils.toArray<HTMLElement>('[data-reveal]', chapter)
         if (!reveals.length) return
 
         if (chapter.dataset.chapter === 'hero') {
           const headline = chapter.querySelector<HTMLElement>('[data-split-headline]')
           const words = headline ? splitHeadlineWords(headline) : []
+          const clips = chapter.querySelectorAll('.hero-clip')
+          const metrics = gsap.utils.toArray<HTMLElement>('[data-metric-value]', chapter)
 
-          gsap.set(chapter.querySelectorAll('.hero-clip'), {
-            clipPath: 'inset(0 0 100% 0)',
-          })
-          gsap.from(reveals, {
-            opacity: 0,
-            y: 28,
-            duration: 1.05,
-            stagger: 0.09,
-            ease: 'power3.out',
-            delay: 0.1,
-          })
+          gsap.set(clips, { clipPath: 'inset(0 0 100% 0)' })
+
+          // One timeline — sequenced entrance, fewer competing tweens
+          const hero = gsap.timeline({ defaults: { ease: 'power4.out' } })
+          hero
+            .from(reveals, { autoAlpha: 0, y: 28, duration: 1, stagger: 0.08 }, 0.55)
+            .to(clips, { clipPath: 'inset(0 0 0% 0)', duration: 1.15, ease: 'expo.out' }, 0.6)
+
           if (words.length) {
-            gsap.from(words, {
-              yPercent: 110,
-              duration: 1.15,
-              stagger: 0.045,
-              ease: 'power4.out',
-              delay: 0.2,
-            })
+            hero.from(words, { yPercent: 115, duration: 1.1, stagger: 0.045 }, 0.63)
           }
-          gsap.to(chapter.querySelectorAll('.hero-clip'), {
-            clipPath: 'inset(0 0 0% 0)',
-            duration: 1.25,
-            ease: 'power4.out',
-            delay: 0.16,
-          })
+
+          if (metrics.length) {
+            const counters = metrics.map((node) => ({
+              node,
+              target: Number(node.dataset.metricTarget) || 0,
+              v: 0,
+            }))
+            hero.to(
+              counters,
+              {
+                v: 1,
+                duration: 1.45,
+                stagger: 0.1,
+                ease: 'power3.out',
+                onUpdate() {
+                  for (const c of counters) {
+                    c.node.textContent = String(Math.round(c.v * c.target))
+                  }
+                },
+                onComplete() {
+                  for (const c of counters) {
+                    c.node.textContent = String(c.target)
+                  }
+                },
+              },
+              1.05,
+            )
+          }
           return
         }
 
-        const headlines = chapter.querySelectorAll<HTMLElement>('[data-split-headline]')
+        const headlines = gsap.utils.toArray<HTMLElement>('[data-split-headline]', chapter)
         headlines.forEach((h) => {
           const words = splitHeadlineWords(h)
-          gsap.set(words, { yPercent: 110 })
+          if (!words.length) return
+          gsap.set(words, { yPercent: 115 })
           ScrollTrigger.create({
             trigger: h,
-            start: 'top 80%',
+            start: 'top 84%',
             once: true,
             onEnter: () => {
               gsap.to(words, {
                 yPercent: 0,
                 duration: 0.95,
-                stagger: 0.04,
-                ease: 'power3.out',
+                stagger: 0.045,
+                ease: 'power4.out',
+                overwrite: 'auto',
               })
             },
           })
         })
 
-        gsap.set(reveals, { opacity: 0, y: 36 })
-        ScrollTrigger.create({
-          trigger: chapter,
-          start: 'top 78%',
-          end: 'top 42%',
-          scrub: 0.55,
-          onUpdate: (self) => {
-            gsap.set(reveals, {
-              opacity: self.progress,
-              y: 36 * (1 - self.progress),
+        gsap.set(reveals, { autoAlpha: 0, y: 40 })
+        ScrollTrigger.batch(reveals, {
+          start: 'top 86%',
+          once: true,
+          interval: 0.12,
+          batchMax: 6,
+          onEnter: (batch) => {
+            gsap.to(batch, {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.9,
+              stagger: 0.07,
+              ease: 'power3.out',
+              overwrite: 'auto',
             })
           },
         })
+
+        const cards = gsap.utils.toArray<HTMLElement>('[data-reveal-clip]', chapter)
+        if (cards.length) {
+          gsap.set(cards, { autoAlpha: 0, y: 36 })
+          ScrollTrigger.batch(cards, {
+            start: 'top 88%',
+            once: true,
+            interval: 0.12,
+            batchMax: 6,
+            onEnter: (batch) => {
+              gsap.to(batch, {
+                autoAlpha: 1,
+                y: 0,
+                duration: 0.95,
+                stagger: 0.08,
+                ease: 'power3.out',
+                overwrite: 'auto',
+              })
+            },
+          })
+        }
       })
 
+      // Debounced refresh — only after layout settles
+      const onResize = () => {
+        window.clearTimeout(refreshTimer)
+        refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 180)
+      }
+      window.addEventListener('resize', onResize, { passive: true })
       requestAnimationFrame(() => ScrollTrigger.refresh())
 
       return () => {
+        window.clearTimeout(refreshTimer)
+        window.removeEventListener('resize', onResize)
+        mm.revert()
         if (ticker) gsap.ticker.remove(ticker)
+        gsap.ticker.lagSmoothing(500, 33)
         document.documentElement.classList.remove('lenis', 'lenis-smooth')
         lenis?.destroy()
         removeNativeScroll?.()

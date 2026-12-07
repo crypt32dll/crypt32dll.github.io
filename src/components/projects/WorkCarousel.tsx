@@ -26,8 +26,8 @@ const FLICK_VELOCITY = 0.35
 
 const arrowClass = cn(
   'absolute top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center',
-  'rounded-[var(--radius)] border border-ink/20 bg-paper-elevated/90 text-ink backdrop-blur-sm',
-  'transition-colors hover:border-accent hover:text-accent',
+  'rounded-[var(--radius)] bg-paper-elevated/95 text-ink backdrop-blur-sm',
+  'transition-colors hover:text-accent',
   'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
   'disabled:pointer-events-none disabled:opacity-30',
   // Arrows sit over the card edges on narrow screens — don’t eat the tap target.
