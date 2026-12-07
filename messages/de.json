@@ -16,11 +16,15 @@
     "theme": "Farbschema",
     "themeLight": "Hell",
     "themeDark": "Dunkel",
-    "themeSystem": "System",
-    "themeCycle": "Nächstes Schema wählen",
+    "themeToggle": "Hell oder Dunkel wählen",
     "motionOn": "Bewegung reduziert — tippen für volle Animation",
     "motionOff": "Animation aktiv — tippen für reduzierte Bewegung",
     "audioOn": "Audio stumm — tippen für dezente Atmosphäre",
-    "audioOff": "Atmosphäre an — tippen zum Stummschalten"
+    "audioOff": "Atmosphäre an — tippen zum Stummschalten",
+    "motionNoticeTitle": "Leistungsintensive Seite",
+    "motionNoticeBody": "Hier laufen Scroll-Animationen und 3D. Wenn dein Gerät schwächelt, kannst du die Motion hier einschränken — gilt nur lokal auf diesem Gerät.",
+    "motionNoticeReduce": "Motion reduzieren",
+    "motionNoticeKeep": "Volle Motion behalten",
+    "motionNoticeDismiss": "Hinweis schließen"
   }
 }

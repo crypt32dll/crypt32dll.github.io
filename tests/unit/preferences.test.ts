@@ -3,19 +3,32 @@ import { orientationToPointer } from '@/lib/device-orientation'
 import {
   nextMotionPreference,
   nextTheme,
+  normalizeThemePreference,
   resolveReducedMotion,
   resolveTheme,
 } from '@/lib/preferences'
 
 describe('resolveTheme', () => {
   it('honors explicit light and dark', () => {
-    expect(resolveTheme('light', true)).toBe('light')
-    expect(resolveTheme('dark', false)).toBe('dark')
+    expect(resolveTheme('light')).toBe('light')
+    expect(resolveTheme('dark')).toBe('dark')
+  })
+})
+
+describe('normalizeThemePreference', () => {
+  it('keeps light and dark', () => {
+    expect(normalizeThemePreference('light', true)).toBe('light')
+    expect(normalizeThemePreference('dark', false)).toBe('dark')
   })
 
-  it('follows system when preference is system', () => {
-    expect(resolveTheme('system', true)).toBe('dark')
-    expect(resolveTheme('system', false)).toBe('light')
+  it('maps legacy system to the current OS scheme', () => {
+    expect(normalizeThemePreference('system', true)).toBe('dark')
+    expect(normalizeThemePreference('system', false)).toBe('light')
+  })
+
+  it('defaults unknown values to dark', () => {
+    expect(normalizeThemePreference(null, false)).toBe('dark')
+    expect(normalizeThemePreference('auto', true)).toBe('dark')
   })
 })
 
@@ -25,23 +38,22 @@ describe('resolveReducedMotion', () => {
     expect(resolveReducedMotion('full', true)).toBe(false)
   })
 
-  it('follows system when preference is system on fine pointers', () => {
+  it('follows system OS preference only when preference is system', () => {
     expect(resolveReducedMotion('system', true)).toBe(true)
     expect(resolveReducedMotion('system', false)).toBe(false)
   })
 
-  it('defaults to reduced on coarse pointers unless full is set', () => {
-    expect(resolveReducedMotion('system', false, true)).toBe(true)
+  it('keeps full motion even on coarse pointers', () => {
     expect(resolveReducedMotion('full', false, true)).toBe(false)
+    expect(resolveReducedMotion('full', true, true)).toBe(false)
     expect(resolveReducedMotion('reduce', false, true)).toBe(true)
   })
 })
 
 describe('nextTheme', () => {
-  it('cycles system → light → dark → system', () => {
-    expect(nextTheme('system')).toBe('light')
+  it('toggles light ↔ dark', () => {
     expect(nextTheme('light')).toBe('dark')
-    expect(nextTheme('dark')).toBe('system')
+    expect(nextTheme('dark')).toBe('light')
   })
 })
 
@@ -51,10 +63,9 @@ describe('nextMotionPreference', () => {
     expect(nextMotionPreference('full', true)).toBe('reduce')
   })
 
-  it('returns to full when leaving reduced (including mobile system)', () => {
+  it('returns to full when leaving reduced', () => {
     expect(nextMotionPreference('reduce', false)).toBe('full')
     expect(nextMotionPreference('system', true)).toBe('full')
-    expect(nextMotionPreference('system', false, true)).toBe('full')
   })
 })
 

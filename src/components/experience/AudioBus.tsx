@@ -63,7 +63,7 @@ export { startAmbient, stopAmbient }
 
 /**
  * Ambient bus — HTMLAudio mute is authoritative.
- * Default muted; unmute requires a UI click (never autoplay on load).
+ * Default unmuted; browsers may still defer playback until a user gesture.
  */
 export function AudioBus() {
   const { audioMuted } = usePreferences()

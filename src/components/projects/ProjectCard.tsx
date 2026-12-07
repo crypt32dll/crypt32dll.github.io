@@ -47,6 +47,7 @@ export function ProjectCard({
     >
       <Link
         href={`/work/${project.slug}`}
+        prefetch
         transitionTypes={['nav-forward', 'project-open']}
         className={cn(
           'group block',

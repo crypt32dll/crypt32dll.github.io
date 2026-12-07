@@ -16,11 +16,15 @@
     "theme": "Color scheme",
     "themeLight": "Light",
     "themeDark": "Dark",
-    "themeSystem": "System",
-    "themeCycle": "Choose next scheme",
+    "themeToggle": "Choose light or dark",
     "motionOn": "Motion reduced — tap for full animation",
     "motionOff": "Animation on — tap for reduced motion",
     "audioOn": "Audio muted — tap to enable soft ambience",
-    "audioOff": "Ambience on — tap to mute"
+    "audioOff": "Ambience on — tap to mute",
+    "motionNoticeTitle": "Performance-heavy page",
+    "motionNoticeBody": "This site runs scroll motion and 3D. If your device struggles, you can dial motion back here — stored only on this device.",
+    "motionNoticeReduce": "Reduce motion",
+    "motionNoticeKeep": "Keep full motion",
+    "motionNoticeDismiss": "Dismiss notice"
   }
 }
