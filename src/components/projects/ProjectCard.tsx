@@ -1,10 +1,10 @@
 'use client'
 
-import { ViewTransition } from 'react'
+import { type PointerEvent as ReactPointerEvent, useRef, ViewTransition } from 'react'
 import { ProjectCover } from '@/components/projects/ProjectCover'
 import type { Project } from '@/content/projects'
 import { type Locale, t } from '@/content/types'
-import { Link } from '@/i18n/navigation'
+import { Link, useRouter } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 
 type Density = 'teaser' | 'index'
@@ -27,6 +27,8 @@ const titleSize: Record<Density, string> = {
   index: 'text-2xl',
 }
 
+const TAP_SLOP_PX = 14
+
 export function ProjectCard({
   project,
   locale,
@@ -34,10 +36,57 @@ export function ProjectCard({
   className,
   reveal = false,
 }: ProjectCardProps) {
+  const router = useRouter()
   const meta =
     density === 'teaser' ? t(project.role, locale) : project.stack.slice(0, 3).join(' · ')
   const isTeaser = density === 'teaser'
   const sharedName = `project-${project.slug}`
+  const href = `/work/${project.slug}`
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null)
+  const touchMoved = useRef(false)
+  const navigatedFromTouch = useRef(false)
+
+  const onPointerDown = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
+    touchOrigin.current = { x: event.clientX, y: event.clientY }
+    touchMoved.current = false
+    navigatedFromTouch.current = false
+  }
+
+  const onPointerMove = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    const origin = touchOrigin.current
+    if (!origin) return
+    const dx = event.clientX - origin.x
+    const dy = event.clientY - origin.y
+    if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) {
+      touchMoved.current = true
+    }
+  }
+
+  const onPointerUp = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    const origin = touchOrigin.current
+    touchOrigin.current = null
+    if (!origin) return
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
+    if (touchMoved.current) return
+    // Scroll-snap / overflow-x often cancel the synthetic click on mobile Chrome.
+    // Navigate from the touch gesture itself when the finger barely moved.
+    navigatedFromTouch.current = true
+    router.push(href, { transitionTypes: ['nav-forward', 'project-open'] })
+  }
+
+  const onPointerCancel = () => {
+    touchOrigin.current = null
+    touchMoved.current = false
+  }
+
+  const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    // Avoid double navigation when pointerup already pushed the route.
+    if (navigatedFromTouch.current) {
+      event.preventDefault()
+      navigatedFromTouch.current = false
+    }
+  }
 
   return (
     <li
@@ -46,7 +95,7 @@ export function ProjectCard({
       {...(reveal ? { 'data-reveal': '' } : {})}
     >
       <Link
-        href={`/work/${project.slug}`}
+        href={href}
         prefetch
         transitionTypes={['nav-forward', 'project-open']}
         className={cn(
@@ -57,6 +106,11 @@ export function ProjectCard({
         data-cursor="view"
         data-cursor-label={locale === 'de' ? 'Mehr' : 'View'}
         draggable={false}
+        onPointerDown={isTeaser ? onPointerDown : undefined}
+        onPointerMove={isTeaser ? onPointerMove : undefined}
+        onPointerUp={isTeaser ? onPointerUp : undefined}
+        onPointerCancel={isTeaser ? onPointerCancel : undefined}
+        onClick={isTeaser ? onClick : undefined}
       >
         <ViewTransition name={sharedName} share="project-morph" default="none">
           <div
@@ -69,7 +123,7 @@ export function ProjectCard({
           >
             <ProjectCover
               slug={project.slug}
-              className="motion-safe-transform transition-transform duration-700 group-hover:scale-[1.03]"
+              className="pointer-events-none motion-safe-transform transition-transform duration-700 group-hover:scale-[1.03]"
             />
           </div>
         </ViewTransition>
