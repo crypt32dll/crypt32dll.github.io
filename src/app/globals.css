@@ -232,6 +232,8 @@ html:not(.dark) body::before {
   width: 100% !important;
   height: 100% !important;
   display: block;
+  /* Children can override a parent's pointer-events:none — keep the GL layer inert. */
+  pointer-events: none !important;
 }
 
 .experience-atmosphere {
