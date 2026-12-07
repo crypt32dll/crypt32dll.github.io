@@ -55,6 +55,10 @@ export function WorkCarousel({ projects, locale }: Props) {
   const [maxTravel, setMaxTravel] = useState(0)
   const [dragOffset, setDragOffset] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
+  /** Touch Chrome swallows link clicks when a parent runs a pointer-drag. */
+  const [coarse, setCoarse] = useState(false)
+  const [nativeAtStart, setNativeAtStart] = useState(true)
+  const [nativeAtEnd, setNativeAtEnd] = useState(false)
   const reduced = useReducedMotion()
 
   const drag = useRef({
@@ -119,13 +123,66 @@ export function WorkCarousel({ projects, locale }: Props) {
     return () => ro.disconnect()
   }, [measure, projects.length])
 
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: coarse)')
+    const sync = () => setCoarse(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
+  useEffect(() => {
+    if (!coarse) return
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const sync = () => {
+      const max = viewport.scrollWidth - viewport.clientWidth
+      setNativeAtStart(viewport.scrollLeft <= 2)
+      setNativeAtEnd(max <= 2 || viewport.scrollLeft >= max - 2)
+    }
+    sync()
+    viewport.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    return () => {
+      viewport.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+    }
+  }, [coarse, projects.length])
+
   const maxIndex = Math.max(0, stops.length - 1)
   const settled = stops[Math.min(index, maxIndex)] ?? 0
   const offset = dragOffset ?? settled
-  const atStart = index <= 0 && dragOffset === null
-  const atEnd = index >= maxIndex && dragOffset === null
+  const atStart = coarse ? nativeAtStart : index <= 0 && dragOffset === null
+  const atEnd = coarse ? nativeAtEnd : index >= maxIndex && dragOffset === null
 
   const go = (dir: -1 | 1) => {
+    if (coarse) {
+      const viewport = viewportRef.current
+      const track = trackRef.current
+      if (!viewport || !track) return
+      const cards = Array.from(track.children) as HTMLElement[]
+      if (!cards.length) return
+      const viewLeft = viewport.getBoundingClientRect().left
+      let best = 0
+      let bestDist = Number.POSITIVE_INFINITY
+      cards.forEach((card, i) => {
+        const dist = Math.abs(card.getBoundingClientRect().left - viewLeft)
+        if (dist < bestDist) {
+          bestDist = dist
+          best = i
+        }
+      })
+      const next = Math.min(cards.length - 1, Math.max(0, best + dir))
+      const card = cards[next]
+      if (!card) return
+      const pad = Number.parseFloat(getComputedStyle(viewport).scrollPaddingLeft) || 0
+      const delta = card.getBoundingClientRect().left - viewLeft
+      viewport.scrollTo({
+        left: viewport.scrollLeft + delta - pad,
+        behavior: reduced ? 'auto' : 'smooth',
+      })
+      return
+    }
     setIndex((current) => Math.min(maxIndex, Math.max(0, current + dir)))
   }
 
@@ -134,28 +191,32 @@ export function WorkCarousel({ projects, locale }: Props) {
     if (!state.active) return
 
     const wasMoved = state.moved
-    const current = wasMoved ? state.currentOffset : settled
+    const velocity = state.velocity
+    state.active = false
+    state.pointerId = -1
+    state.velocity = 0
+    state.moved = false
+    if (!wasMoved) {
+      state.suppressClick = false
+      return
+    }
+
+    const current = state.currentOffset
     let next = nearestStopIndex(stops, current)
 
-    if (wasMoved && Math.abs(state.velocity) >= FLICK_VELOCITY) {
-      next = state.velocity > 0 ? Math.max(0, next - 1) : Math.min(maxIndex, next + 1)
+    if (Math.abs(velocity) >= FLICK_VELOCITY) {
+      next = velocity > 0 ? Math.max(0, next - 1) : Math.min(maxIndex, next + 1)
     }
 
     setIndex(next)
     setDragOffset(null)
     setDragging(false)
-    state.active = false
-    state.pointerId = -1
-    state.velocity = 0
-    state.suppressClick = wasMoved
-    state.moved = false
+    state.suppressClick = true
 
-    if (wasMoved) {
-      window.setTimeout(() => {
-        drag.current.suppressClick = false
-      }, 120)
-    }
-  }, [settled, stops, maxIndex])
+    window.setTimeout(() => {
+      drag.current.suppressClick = false
+    }, 120)
+  }, [stops, maxIndex])
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 || maxTravel <= 0) return
@@ -254,25 +315,27 @@ export function WorkCarousel({ projects, locale }: Props) {
       <div
         ref={viewportRef}
         className={cn(
-          'overflow-hidden',
-          'touch-pan-y cursor-grab active:cursor-grabbing',
-          dragging && 'select-none',
+          coarse
+            ? 'work-carousel__viewport'
+            : 'overflow-hidden touch-manipulation cursor-grab active:cursor-grabbing',
+          !coarse && dragging && 'select-none',
         )}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onClickCapture={onClickCapture}
+        onPointerDown={coarse ? undefined : onPointerDown}
+        onPointerMove={coarse ? undefined : onPointerMove}
+        onPointerUp={coarse ? undefined : onPointerUp}
+        onPointerCancel={coarse ? undefined : onPointerUp}
+        onClickCapture={coarse ? undefined : onClickCapture}
       >
         <ul
           ref={trackRef}
           className={cn(
             'flex w-max items-stretch gap-6 px-[max(1.25rem,calc((100vw-72rem)/2+1.25rem))] md:gap-8',
-            !reduced &&
+            !coarse &&
+              !reduced &&
               !dragging &&
               'transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
           )}
-          style={{ transform: `translate3d(${-offset}px, 0, 0)` }}
+          style={coarse ? undefined : { transform: `translate3d(${-offset}px, 0, 0)` }}
         >
           {projects.map((project) => (
             <ProjectCard

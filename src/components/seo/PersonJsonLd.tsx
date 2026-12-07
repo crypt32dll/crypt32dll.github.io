@@ -1,3 +1,4 @@
+import { aboutPage } from '@/content/pages'
 import { site } from '@/content/site'
 
 export function PersonJsonLd() {
@@ -10,23 +11,9 @@ export function PersonJsonLd() {
     sameAs: [site.social.linkedin, site.social.github, site.social.xing],
     knowsAbout: [
       'Frontend Architecture',
-      'Composable Architecture',
-      'Next.js',
-      'React',
-      'TypeScript',
-      'Payload CMS',
+      'Solution Architecture',
       'Structured Content',
-      'Sanity',
-      'Storyblok',
-      'SEO',
-      'GEO',
-      'JSON-LD',
-      'Core Web Vitals',
-      'Three.js',
-      'Tailwind CSS',
-      'Zod',
-      'Internationalization',
-      'Jamstack',
+      ...aboutPage.stack,
     ],
   }
 

@@ -20,11 +20,6 @@ export function SkillTree({ locale, title, root, branches, className }: Props) {
   return (
     <div className={className} data-skill-tree>
       <h3 className="font-display text-2xl font-semibold text-ink">{t(title, locale)}</h3>
-      <p className="mt-2 max-w-xl text-sm text-ink/80">
-        {locale === 'de'
-          ? 'Dieselbe Technologie wie im Marquee, als Lebenslauf-Struktur.'
-          : 'The same technology as the marquee, structured for the CV.'}
-      </p>
 
       <div className="skill-tree mt-8">
         <div className="skill-tree__root" data-reveal>
