@@ -5,8 +5,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Bloom, ChromaticAberration, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Color, type PerspectiveCamera, type PointLight, Vector2 } from 'three'
-import { CinematicAuraField } from '@/components/experience/CinematicAuraField'
-import { SpriteNebula } from '@/components/experience/SpriteNebula'
+import { ArchitectureAssemblage } from '@/components/experience/ArchitectureAssemblage'
 import { PortfolioCanvas } from '@/components/three/SceneCanvas'
 import {
   bumpLoadProgress,
@@ -76,44 +75,47 @@ function CameraRig({ animate }: { animate: boolean }) {
 
 function AtmosphereLights({ animate }: { animate: boolean }) {
   const rim = useRef<PointLight>(null)
-  const accent = useRef(new Color('#d6b28a'))
+  const key = useRef<PointLight>(null)
+  const fill = useRef<PointLight>(null)
+  const accent = useRef(new Color('#d4b08a'))
   const t0 = useRef(0)
 
   useFrame((_state, delta) => {
     if (experienceState.paused) return
-    if (!animate) {
-      // Static rim for reduced / demand frames
-      if (rim.current) {
-        accent.current.set(experienceState.accent)
-        rim.current.color.copy(accent.current)
-        rim.current.intensity = experienceState.dark ? 0.95 : 0.5
-        rim.current.position.set(3.2, 2.4, -2.8)
-      }
-      return
-    }
-    // Skip light orbit while scrolling hard — camera/morph already move enough
-    if (Math.abs(experienceState.scrollVelocity) > 0.4) return
-
-    accent.current.set(experienceState.accent)
-    t0.current += delta / 1.4
-    const t = t0.current
     const dark = experienceState.dark
+    accent.current.set(experienceState.accent)
+
+    if (animate) t0.current += Math.abs(experienceState.scrollVelocity) > 0.4 ? 0 : delta / 1.2
+    const t = t0.current
+
+    if (key.current) {
+      key.current.color.set(dark ? '#f2f0eb' : '#ffffff')
+      key.current.intensity = dark ? 1.15 : 1.35
+      key.current.position.set(3.2, 4.5, 3.8)
+    }
+    if (fill.current) {
+      fill.current.color.set(dark ? '#6a7388' : '#c8c4ba')
+      fill.current.intensity = dark ? 0.38 : 0.55
+      fill.current.position.set(-3.5, 1.8, 2.2)
+    }
     if (rim.current) {
       rim.current.color.copy(accent.current)
-      rim.current.intensity = (dark ? 1.05 : 0.55) * (0.9 + Math.sin(t) * 0.1)
-      rim.current.position.set(Math.sin(t * 0.4) * 4.2, 2.4, -Math.cos(t * 0.4) * 3.4)
+      rim.current.intensity = (dark ? 0.95 : 0.7) * (0.92 + Math.sin(t) * 0.08)
+      rim.current.position.set(Math.sin(t * 0.45) * 3.6, 2.6, -Math.cos(t * 0.45) * 3.2)
     }
   })
 
   return (
     <>
-      <ambientLight intensity={experienceState.dark ? 0.35 : 0.55} />
+      <ambientLight intensity={experienceState.dark ? 0.24 : 0.48} />
       <directionalLight
-        position={[3.5, 6, 2]}
-        intensity={experienceState.dark ? 0.35 : 0.55}
+        position={[4.5, 7, 4]}
+        intensity={experienceState.dark ? 0.7 : 0.95}
         color="#f5f2eb"
       />
-      <pointLight ref={rim} distance={22} decay={2} />
+      <pointLight ref={key} distance={22} decay={2} />
+      <pointLight ref={fill} distance={18} decay={2} />
+      <pointLight ref={rim} distance={16} decay={2} />
     </>
   )
 }
@@ -130,7 +132,7 @@ function ThemeFog() {
     }
     gl.setClearColor(paper, 1)
   })
-  return <fog attach="fog" args={[experienceState.paper, 14, 32]} />
+  return <fog attach="fog" args={[experienceState.paper, 16, 28]} />
 }
 
 function PostFX({ budget }: { budget: RenderBudget }) {
@@ -190,7 +192,10 @@ function VisibilityGate({ onPaused }: { onPaused: (paused: boolean) => void }) {
   return null
 }
 
-/** Invalidate R3F on scroll/theme — coalesced to one frame, capped ~24fps while scrolling. */
+/**
+ * Demand frameloop driver — idle pulse keeps the glass field alive (~20fps),
+ * scroll kicks are throttled so the main thread stays free for page scroll.
+ */
 function DemandInvalidator({ enabled }: { enabled: boolean }) {
   const invalidate = useThree((s) => s.invalidate)
   const lastPaper = useRef(experienceState.paper)
@@ -200,6 +205,7 @@ function DemandInvalidator({ enabled }: { enabled: boolean }) {
     let boots = 0
     let raf = 0
     let lastKick = 0
+    let scrollingUntil = 0
     const boot = () => {
       invalidate()
       boots += 1
@@ -207,25 +213,38 @@ function DemandInvalidator({ enabled }: { enabled: boolean }) {
     }
     boot()
 
-    const kick = (force = false) => {
+    const kick = (force = false, minGap = 80) => {
       const now = performance.now()
-      // Cap ~12fps while scrolling — enough for morph, cheap for main thread
-      if (!force && now - lastKick < 80) return
+      if (!force && now - lastKick < minGap) return
       lastKick = now
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => invalidate())
     }
-    const onScroll = () => kick()
+    const onScroll = () => {
+      scrollingUntil = performance.now() + 140
+      kick(false, 90)
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
-    const id = window.setInterval(() => {
+
+    // Living backdrop while idle — pause the pulse mid-scroll
+    const idle = window.setInterval(() => {
+      if (experienceState.paused) return
+      if (performance.now() < scrollingUntil) return
+      if (Math.abs(experienceState.scrollVelocity) > 0.35) return
+      kick(false, 48)
+    }, 50)
+
+    const theme = window.setInterval(() => {
       if (experienceState.paper !== lastPaper.current) {
         lastPaper.current = experienceState.paper
         kick(true)
       }
     }, 500)
+
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.clearInterval(id)
+      window.clearInterval(idle)
+      window.clearInterval(theme)
       cancelAnimationFrame(raf)
     }
   }, [enabled, invalidate])
@@ -247,14 +266,11 @@ function ExperienceWorld({
       <ThemeFog />
       <AtmosphereLights animate={animate} />
       <CameraRig animate={animate} />
-      <DemandInvalidator enabled={!budget.continuous && (budget.aura || budget.particles > 0)} />
+      <DemandInvalidator enabled={!budget.continuous && budget.particles > 0} />
       {budget.continuous ? (
         <PerformanceMonitor onDecline={onTierDecline} flipflops={1} factor={0.8} step={0.2} />
       ) : null}
-      {budget.aura ? <CinematicAuraField animate={animate} octaves={budget.auraOctaves} /> : null}
-      {animate && budget.particles > 0 ? (
-        <SpriteNebula count={budget.particles} animate={animate} />
-      ) : null}
+      {budget.particles > 0 ? <ArchitectureAssemblage animate={animate} /> : null}
       <PostFX budget={budget} />
     </>
   )
@@ -325,7 +341,7 @@ export function ExperienceScene({ className }: ExperienceSceneProps) {
       alpha={false}
       preserveDrawingBuffer={false}
       frameloop={continuous ? 'always' : 'demand'}
-      camera={{ position: [0.05, 0.2, 6.2], fov: 42, near: 0.1, far: 60 }}
+      camera={{ position: [0, 0, 7.2], fov: 34, near: 0.1, far: 40 }}
       onCreated={({ gl, invalidate }) => {
         bumpLoadProgress(0.5)
         gl.setClearColor(experienceState.paper, 1)

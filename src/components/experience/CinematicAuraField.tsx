@@ -194,26 +194,25 @@ export function CinematicAuraField({ animate, octaves = 3 }: Props) {
     material.uniforms.uInk.value.copy(ink.current)
     material.uniforms.uDark.value = experienceState.dark ? 1 : 0
     material.uniforms.uOctaves.value = octaves
-    // Still mode: keep a clear frozen field (not a blank paper wash)
+    // Soft supporting wash — GSAP overlay owns the cinematic read
     if (!living) {
-      material.uniforms.uIntensity.value = narrow ? 0.72 : 0.88
-      material.uniforms.uReadable.value = narrow ? 0.55 : 0.42
+      material.uniforms.uIntensity.value = narrow ? 0.42 : 0.5
+      material.uniforms.uReadable.value = narrow ? 0.72 : 0.68
     } else {
-      // Hero idle: stronger living field so showcase reads before first scroll
       const heroBoost = 1 - Math.min(1, p * 3.2)
-      const baseLo = narrow ? 0.48 : 0.62
-      const baseHi = narrow ? 0.72 : 0.92
+      const baseLo = narrow ? 0.28 : 0.34
+      const baseHi = narrow ? 0.48 : 0.52
       material.uniforms.uIntensity.value = MathUtils.lerp(
-        baseLo + heroBoost * 0.12,
+        baseLo + heroBoost * 0.06,
         baseHi,
         Math.min(
           1,
-          Math.abs(experienceState.scrollVelocity) * 0.45 +
-            experienceState.bloomIntensity +
-            heroBoost * 0.35,
+          Math.abs(experienceState.scrollVelocity) * 0.3 +
+            experienceState.bloomIntensity * 0.5 +
+            heroBoost * 0.2,
         ),
       )
-      material.uniforms.uReadable.value = narrow ? 0.72 - heroBoost * 0.12 : 0.58 - heroBoost * 0.14
+      material.uniforms.uReadable.value = narrow ? 0.82 - heroBoost * 0.06 : 0.78 - heroBoost * 0.08
     }
 
     const m = mesh.current

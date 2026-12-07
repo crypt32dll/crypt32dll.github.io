@@ -1,6 +1,6 @@
 'use client'
 
-import { type PointerEvent as ReactPointerEvent, useRef, ViewTransition } from 'react'
+import { useEffect, useRef, ViewTransition } from 'react'
 import { ProjectCover } from '@/components/projects/ProjectCover'
 import type { Project } from '@/content/projects'
 import { type Locale, t } from '@/content/types'
@@ -27,7 +27,8 @@ const titleSize: Record<Density, string> = {
   index: 'text-2xl',
 }
 
-const TAP_SLOP_PX = 14
+/** iOS WebKit jitter + rubber-band needs a wider tap slop than Android. */
+const TAP_SLOP_PX = 28
 
 export function ProjectCard({
   project,
@@ -42,51 +43,81 @@ export function ProjectCard({
   const isTeaser = density === 'teaser'
   const sharedName = `project-${project.slug}`
   const href = `/work/${project.slug}`
-  const touchOrigin = useRef<{ x: number; y: number } | null>(null)
-  const touchMoved = useRef(false)
-  const navigatedFromTouch = useRef(false)
+  const linkRef = useRef<HTMLAnchorElement | null>(null)
+  const touch = useRef<{ x: number; y: number; moved: boolean } | null>(null)
+  const openedByTouch = useRef(false)
 
-  const onPointerDown = (event: ReactPointerEvent<HTMLAnchorElement>) => {
-    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
-    touchOrigin.current = { x: event.clientX, y: event.clientY }
-    touchMoved.current = false
-    navigatedFromTouch.current = false
-  }
+  /**
+   * iPhone Chrome/Safari: touches inside overflow-x often get pointercancel when
+   * WebKit claims the gesture for scrolling — pointerup never fires and the
+   * synthetic click is dropped. touchend still fires; navigate from that.
+   */
+  useEffect(() => {
+    if (!isTeaser) return
+    const el = linkRef.current
+    if (!el) return
 
-  const onPointerMove = (event: ReactPointerEvent<HTMLAnchorElement>) => {
-    const origin = touchOrigin.current
-    if (!origin) return
-    const dx = event.clientX - origin.x
-    const dy = event.clientY - origin.y
-    if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) {
-      touchMoved.current = true
+    const onTouchStart = (event: TouchEvent) => {
+      const point = event.changedTouches[0]
+      if (!point) return
+      touch.current = { x: point.clientX, y: point.clientY, moved: false }
+      openedByTouch.current = false
     }
-  }
 
-  const onPointerUp = (event: ReactPointerEvent<HTMLAnchorElement>) => {
-    const origin = touchOrigin.current
-    touchOrigin.current = null
-    if (!origin) return
-    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
-    if (touchMoved.current) return
-    // Scroll-snap / overflow-x often cancel the synthetic click on mobile Chrome.
-    // Navigate from the touch gesture itself when the finger barely moved.
-    navigatedFromTouch.current = true
-    router.push(href, { transitionTypes: ['nav-forward', 'project-open'] })
-  }
+    const onTouchMove = (event: TouchEvent) => {
+      const state = touch.current
+      const point = event.changedTouches[0]
+      if (!state || !point) return
+      const dx = point.clientX - state.x
+      const dy = point.clientY - state.y
+      if (dx * dx + dy * dy > TAP_SLOP_PX * TAP_SLOP_PX) {
+        state.moved = true
+      }
+    }
 
-  const onPointerCancel = () => {
-    touchOrigin.current = null
-    touchMoved.current = false
-  }
+    const open = () => {
+      openedByTouch.current = true
+      // No view-transition types on touch — VT is flaky in iOS WebKit and can
+      // swallow the navigation after preventDefault on the click path.
+      router.push(href)
+    }
 
-  const onClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    // Avoid double navigation when pointerup already pushed the route.
-    if (navigatedFromTouch.current) {
+    const onTouchEnd = (event: TouchEvent) => {
+      const state = touch.current
+      touch.current = null
+      if (!state || state.moved) return
+      // Own the gesture so WebKit does not wait for a click that never comes.
       event.preventDefault()
-      navigatedFromTouch.current = false
+      open()
     }
-  }
+
+    const onTouchCancel = () => {
+      // Keep touch.current — iOS often cancels the pointer but still ends the touch.
+      // Only clear if we never got a start (defensive).
+    }
+
+    const onClick = (event: MouseEvent) => {
+      if (openedByTouch.current) {
+        event.preventDefault()
+        event.stopPropagation()
+        openedByTouch.current = false
+      }
+    }
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: true })
+    el.addEventListener('touchend', onTouchEnd, { passive: false })
+    el.addEventListener('touchcancel', onTouchCancel, { passive: true })
+    el.addEventListener('click', onClick)
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchCancel)
+      el.removeEventListener('click', onClick)
+    }
+  }, [href, isTeaser, router])
 
   return (
     <li
@@ -95,9 +126,10 @@ export function ProjectCard({
       {...(reveal ? { 'data-reveal': '' } : {})}
     >
       <Link
+        ref={linkRef}
         href={href}
         prefetch
-        transitionTypes={['nav-forward', 'project-open']}
+        transitionTypes={isTeaser ? undefined : ['nav-forward', 'project-open']}
         className={cn(
           'group block',
           isTeaser &&
@@ -106,11 +138,6 @@ export function ProjectCard({
         data-cursor="view"
         data-cursor-label={locale === 'de' ? 'Mehr' : 'View'}
         draggable={false}
-        onPointerDown={isTeaser ? onPointerDown : undefined}
-        onPointerMove={isTeaser ? onPointerMove : undefined}
-        onPointerUp={isTeaser ? onPointerUp : undefined}
-        onPointerCancel={isTeaser ? onPointerCancel : undefined}
-        onClick={isTeaser ? onClick : undefined}
       >
         <ViewTransition name={sharedName} share="project-morph" default="none">
           <div

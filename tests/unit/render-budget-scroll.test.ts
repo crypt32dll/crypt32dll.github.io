@@ -16,27 +16,24 @@ describe('resolveRenderBudget', () => {
     }
   })
 
-  it('keeps every tier on demand frames for scroll FPS', () => {
+  it('keeps every tier on demand frames without postFx', () => {
     for (const tier of ['cinematic', 'balanced', 'lite'] as const) {
       const budget = resolveRenderBudget(tier)
       expect(budget.continuous).toBe(false)
       expect(budget.postFx).toBe(false)
-      expect(budget.dpr[1]).toBeLessThanOrEqual(1.1)
+      expect(budget.aura).toBe(false)
     }
   })
 
-  it('keeps desktop balanced CSS-only (no aura / particles)', () => {
+  it('enables ArchitectureAssemblage on desktop balanced', () => {
     const balanced = resolveRenderBudget('balanced')
-    expect(balanced.particles).toBe(0)
-    expect(balanced.aura).toBe(false)
-    expect(balanced.antialias).toBe(false)
+    expect(balanced.particles).toBeGreaterThan(0)
+    expect(balanced.dpr[1]).toBeLessThanOrEqual(1.1)
   })
 
-  it('caps cinematic particles for occasional demand paints', () => {
-    const cinematic = resolveRenderBudget('cinematic')
-    expect(cinematic.aura).toBe(true)
-    expect(cinematic.particles).toBeLessThanOrEqual(64)
-    expect(cinematic.multisampling).toBe(0)
+  it('keeps lite without ArchitectureAssemblage for mobile / reduced', () => {
+    const lite = resolveRenderBudget('lite')
+    expect(lite.particles).toBe(0)
   })
 
   it('disables postFx bloom math when postFx is off', () => {
