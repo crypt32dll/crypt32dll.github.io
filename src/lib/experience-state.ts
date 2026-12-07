@@ -34,51 +34,50 @@ export const CHAPTER_SCRIPT: readonly ChapterDef[] = [
     start: 0,
     end: 0.18,
     morph: 'lattice',
-    camera: { position: [0.15, 0.55, 5.6], lookAt: [0, 0.2, 0], fov: 40 },
-    pin: 0.28,
-    bloom: 0.14,
+    camera: { position: [0.05, 0.2, 6.2], lookAt: [0, 0.05, -1], fov: 42 },
+    bloom: 0.22,
     dof: 0,
-    chromatic: 0,
+    chromatic: 0.04,
   },
   {
     id: 'skills',
-    start: 0.16,
-    end: 0.38,
+    start: 0.14,
+    end: 0.36,
     morph: 'explode',
-    camera: { position: [1.35, 0.85, 4.8], lookAt: [0, 0.25, 0], fov: 38 },
-    bloom: 0.16,
+    camera: { position: [0.85, 0.45, 5.4], lookAt: [0.1, 0.05, -1], fov: 38 },
+    bloom: 0.32,
+    dof: 0,
+    chromatic: 0.22,
+  },
+  {
+    id: 'work',
+    start: 0.32,
+    end: 0.56,
+    morph: 'constellations',
+    camera: { position: [-0.75, 0.25, 5.0], lookAt: [-0.1, 0, -1], fov: 36 },
+    bloom: 0.26,
     dof: 0,
     chromatic: 0.12,
   },
   {
-    id: 'work',
-    start: 0.34,
-    end: 0.58,
-    morph: 'constellations',
-    camera: { position: [-1.1, 0.35, 4.2], lookAt: [0.2, 0.15, 0], fov: 36 },
-    bloom: 0.14,
+    id: 'about',
+    start: 0.52,
+    end: 0.8,
+    morph: 'helix',
+    camera: { position: [0.35, 0.7, 4.6], lookAt: [0, 0.15, -1], fov: 34 },
+    bloom: 0.2,
     dof: 0,
     chromatic: 0.08,
   },
   {
-    id: 'about',
-    start: 0.54,
-    end: 0.82,
-    morph: 'helix',
-    camera: { position: [0.55, 0.95, 3.9], lookAt: [0, 0.4, 0], fov: 34 },
-    bloom: 0.12,
-    dof: 0,
-    chromatic: 0.05,
-  },
-  {
     id: 'contact',
-    start: 0.78,
+    start: 0.76,
     end: 1,
     morph: 'core',
-    camera: { position: [0, 0.25, 3.4], lookAt: [0, 0.1, 0], fov: 32 },
-    bloom: 0.1,
+    camera: { position: [0, 0.1, 4.0], lookAt: [0, 0, -0.8], fov: 32 },
+    bloom: 0.28,
     dof: 0,
-    chromatic: 0,
+    chromatic: 0.05,
   },
 ] as const
 
@@ -124,9 +123,9 @@ export const experienceState: ExperienceState = {
   pointerX: 0,
   pointerY: 0,
   reduced: false,
-  ink: '#f2f0eb',
-  accent: '#d4b08a',
-  paper: '#08090c',
+  ink: '#f3f1ec',
+  accent: '#d6b28a',
+  paper: '#07080b',
   dark: true,
   loadProgress: 0,
   ready: false,
@@ -154,8 +153,9 @@ export function setSmoothProgress(smooth: number): void {
 
 export function syncSmoothFromProgress(delta: number, animate: boolean): void {
   if (!experienceState.reduced && animate) {
+    // Quicker catch-up — avoids “held frame” feeling between scroll ticks
     experienceState.smooth +=
-      (experienceState.progress - experienceState.smooth) * Math.min(1, delta * 2.2)
+      (experienceState.progress - experienceState.smooth) * Math.min(1, delta * 3.4)
   } else {
     experienceState.smooth = experienceState.progress
   }
@@ -220,7 +220,19 @@ export function completeIntroImmediately(): void {
   experienceState.unveiled = true
 }
 
+type ChapterListener = (id: ChapterId, localProgress: number) => void
+const chapterListeners = new Set<ChapterListener>()
+
+/** Subscribe to chapter changes (AudioBus whoosh, etc.) — avoids perpetual rAF polling. */
+export function onActiveChapterChange(listener: ChapterListener): () => void {
+  chapterListeners.add(listener)
+  return () => {
+    chapterListeners.delete(listener)
+  }
+}
+
 export function setActiveChapter(id: ChapterId, localProgress = 0): void {
+  const changed = experienceState.activeChapter !== id
   experienceState.activeChapter = id
   experienceState.chapterProgress = localProgress
   const chapter = CHAPTER_SCRIPT.find((c) => c.id === id)
@@ -228,6 +240,9 @@ export function setActiveChapter(id: ChapterId, localProgress = 0): void {
   experienceState.bloomIntensity = chapter.bloom
   experienceState.dofIntensity = chapter.dof
   experienceState.chromaticIntensity = chapter.chromatic
+  if (changed) {
+    for (const listener of chapterListeners) listener(id, localProgress)
+  }
 }
 
 export function setScrollVelocity(velocity: number): void {

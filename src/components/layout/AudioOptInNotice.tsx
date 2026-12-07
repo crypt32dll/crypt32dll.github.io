@@ -108,12 +108,9 @@ export function AudioOptInNotice() {
       aria-modal="false"
       aria-labelledby="audio-notice-title"
       aria-describedby="audio-notice-body"
-      className="motion-notice-enter fixed inset-x-4 bottom-4 z-[80] mx-auto max-w-md border border-accent/50 bg-paper/95 p-4 text-ink shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur-md md:inset-x-auto md:bottom-6 md:right-6 md:left-auto"
+      className="motion-notice-enter fixed inset-x-4 bottom-4 z-[80] mx-auto max-w-md border border-line bg-paper-elevated p-4 text-ink md:inset-x-auto md:bottom-6 md:right-6 md:left-auto"
     >
-      <p
-        id="audio-notice-title"
-        className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-accent"
-      >
+      <p id="audio-notice-title" className="text-sm font-medium text-accent">
         {t('audioNoticeTitle')}
       </p>
       <p id="audio-notice-body" className="mt-2 text-sm leading-relaxed text-ink/90">

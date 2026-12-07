@@ -74,12 +74,7 @@ export function ProjectCard({
           </div>
         </ViewTransition>
         <div className={cn(isTeaser ? 'flex flex-1 flex-col px-1 pb-1 pt-3.5' : '')}>
-          <p
-            className={cn(
-              'font-display text-xs font-semibold uppercase tracking-[0.16em]',
-              isTeaser ? 'text-ink-muted' : 'mt-4 text-ink-faint',
-            )}
-          >
+          <p className={cn('text-sm', isTeaser ? 'text-ink-muted' : 'mt-4 text-ink-faint')}>
             {meta}
           </p>
           <h3

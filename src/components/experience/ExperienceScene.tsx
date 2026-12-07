@@ -1,12 +1,12 @@
 'use client'
 
-import { ContactShadows, PerformanceMonitor } from '@react-three/drei'
+import { PerformanceMonitor } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
+import { Bloom, ChromaticAberration, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Color, type MeshStandardMaterial, type PerspectiveCamera, type PointLight } from 'three'
-import { ArchitectureAssemblage } from '@/components/experience/ArchitectureAssemblage'
-import { ParticleMorphField } from '@/components/experience/ParticleMorphField'
+import { Color, type PerspectiveCamera, type PointLight, Vector2 } from 'three'
+import { CinematicAuraField } from '@/components/experience/CinematicAuraField'
+import { SpriteNebula } from '@/components/experience/SpriteNebula'
 import { PortfolioCanvas } from '@/components/three/SceneCanvas'
 import {
   bumpLoadProgress,
@@ -26,6 +26,7 @@ function CameraRig({ animate }: { animate: boolean }) {
   const { camera } = useThree()
   const frames = useRef(0)
   const lastFov = useRef(-1)
+  const lastProgress = useRef(-1)
 
   useFrame((_state, delta) => {
     if (experienceState.paused) return
@@ -36,25 +37,31 @@ function CameraRig({ animate }: { animate: boolean }) {
     syncSmoothFromProgress(delta, animate)
 
     const p = experienceState.smooth
+    // Skip camera work when demand-mode and progress hasn't moved
+    if (!animate && Math.abs(p - lastProgress.current) < 0.0005 && frames.current > 3) {
+      return
+    }
+    lastProgress.current = p
+
     const key = sampleCamera(p)
     const px = experienceState.reduced ? 0 : experienceState.pointerX
     const py = experienceState.reduced ? 0 : experienceState.pointerY
 
-    const targetX = key.position[0] + px * 0.45
-    const targetY = key.position[1] + py * 0.28
+    const targetX = key.position[0] + px * 0.55
+    const targetY = key.position[1] + py * 0.32
     const targetZ = key.position[2]
 
-    const lerp = animate ? 0.055 : 1
+    const lerp = animate ? 0.09 : 1
     camera.position.x += (targetX - camera.position.x) * lerp
     camera.position.y += (targetY - camera.position.y) * lerp
     camera.position.z += (targetZ - camera.position.z) * lerp
-    camera.lookAt(key.lookAt[0] + px * 0.08, key.lookAt[1] + py * 0.05, key.lookAt[2])
+    camera.lookAt(key.lookAt[0] + px * 0.12, key.lookAt[1] + py * 0.07, key.lookAt[2])
 
     const persp = camera as PerspectiveCamera
     if (persp.isPerspectiveCamera) {
       const nextFov = key.fov
       const fov = persp.fov + (nextFov - persp.fov) * lerp
-      if (Math.abs(fov - lastFov.current) > 0.02) {
+      if (Math.abs(fov - lastFov.current) > 0.015) {
         persp.fov = fov
         persp.updateProjectionMatrix()
         lastFov.current = fov
@@ -67,106 +74,78 @@ function CameraRig({ animate }: { animate: boolean }) {
   return null
 }
 
-function StudioLights({ animate }: { animate: boolean }) {
-  const key = useRef<PointLight>(null)
+function AtmosphereLights({ animate }: { animate: boolean }) {
   const rim = useRef<PointLight>(null)
-  const fill = useRef<PointLight>(null)
-  const accent = useRef(new Color('#d4b08a'))
+  const accent = useRef(new Color('#d6b28a'))
   const t0 = useRef(0)
 
   useFrame(() => {
     if (experienceState.paused) return
+    if (!animate) {
+      // Static rim for reduced / demand frames
+      if (rim.current) {
+        accent.current.set(experienceState.accent)
+        rim.current.color.copy(accent.current)
+        rim.current.intensity = experienceState.dark ? 0.95 : 0.5
+        rim.current.position.set(3.2, 2.4, -2.8)
+      }
+      return
+    }
     accent.current.set(experienceState.accent)
-    if (animate) t0.current = Date.now() / 1200
+    t0.current = Date.now() / 1400
     const t = t0.current
     const dark = experienceState.dark
-    if (key.current) {
-      key.current.color.set(dark ? '#f2f0eb' : '#ffffff')
-      key.current.intensity = dark ? 1.1 : 1.35
-      key.current.position.set(3.2, 4.5, 3.8)
-    }
-    if (fill.current) {
-      fill.current.color.set(dark ? '#6a7388' : '#c8c4ba')
-      fill.current.intensity = dark ? 0.35 : 0.55
-      fill.current.position.set(-3.5, 1.8, 2.2)
-    }
     if (rim.current) {
       rim.current.color.copy(accent.current)
-      // Gentle pulse — slower to avoid perceived flicker against bloom
-      rim.current.intensity = (dark ? 0.9 : 0.65) * (0.92 + Math.sin(t) * 0.08)
-      rim.current.position.set(Math.sin(t * 0.45) * 3.6, 2.6, -Math.cos(t * 0.45) * 3.2)
+      rim.current.intensity = (dark ? 1.05 : 0.55) * (0.9 + Math.sin(t) * 0.1)
+      rim.current.position.set(Math.sin(t * 0.4) * 4.2, 2.4, -Math.cos(t * 0.4) * 3.4)
     }
   })
 
   return (
     <>
-      <ambientLight intensity={experienceState.dark ? 0.22 : 0.48} />
+      <ambientLight intensity={experienceState.dark ? 0.35 : 0.55} />
       <directionalLight
-        position={[4.5, 7, 4]}
-        intensity={experienceState.dark ? 0.65 : 0.95}
+        position={[3.5, 6, 2]}
+        intensity={experienceState.dark ? 0.35 : 0.55}
         color="#f5f2eb"
       />
-      <pointLight ref={key} distance={22} decay={2} />
-      <pointLight ref={fill} distance={18} decay={2} />
-      <pointLight ref={rim} distance={16} decay={2} />
+      <pointLight ref={rim} distance={22} decay={2} />
     </>
   )
 }
 
 function ThemeFog() {
   const { scene, gl } = useThree()
+  const lastPaper = useRef('')
   useFrame(() => {
     const paper = experienceState.paper
+    if (paper === lastPaper.current) return
+    lastPaper.current = paper
     if (scene.fog && 'color' in scene.fog) {
       ;(scene.fog as { color: Color }).color.set(paper)
     }
     gl.setClearColor(paper, 1)
   })
-  return <fog attach="fog" args={[experienceState.paper, 18, 28]} />
-}
-
-function GroundStage({ budget }: { budget: RenderBudget }) {
-  const mat = useRef<MeshStandardMaterial>(null)
-  useFrame(() => {
-    if (!mat.current) return
-    mat.current.color.set(experienceState.dark ? '#0c0d10' : '#d4d1c8')
-  })
-  return (
-    <>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.55, 0]} receiveShadow={budget.shadows}>
-        <planeGeometry args={[28, 28]} />
-        <meshStandardMaterial
-          ref={mat}
-          color="#0c0d10"
-          metalness={experienceState.dark ? 0.28 : 0.1}
-          roughness={0.78}
-        />
-      </mesh>
-      {budget.shadows ? (
-        <ContactShadows
-          position={[0, -1.52, 0]}
-          opacity={experienceState.dark ? 0.38 : 0.18}
-          scale={16}
-          blur={1.6}
-          far={5}
-          resolution={256}
-          color="#000000"
-        />
-      ) : null}
-    </>
-  )
+  return <fog attach="fog" args={[experienceState.paper, 14, 32]} />
 }
 
 function PostFX({ budget }: { budget: RenderBudget }) {
   const bloomEffect = useRef<{ intensity: number } | null>(null)
+  const chromaEffect = useRef<{ offset: Vector2 } | null>(null)
   const lastBloom = useRef(-1)
 
   useFrame(() => {
-    if (!bloomEffect.current) return
-    const next = resolveBloomIntensity(experienceState.bloomIntensity, budget)
-    if (Math.abs(next - lastBloom.current) > 0.004) {
-      bloomEffect.current.intensity = next
-      lastBloom.current = next
+    if (bloomEffect.current) {
+      const next = resolveBloomIntensity(experienceState.bloomIntensity, budget)
+      if (Math.abs(next - lastBloom.current) > 0.004) {
+        bloomEffect.current.intensity = next
+        lastBloom.current = next
+      }
+    }
+    if (chromaEffect.current && budget.allowChromatic) {
+      const c = experienceState.chromaticIntensity * 0.002
+      chromaEffect.current.offset.set(c, c * 0.55)
     }
   })
 
@@ -178,25 +157,72 @@ function PostFX({ budget }: { budget: RenderBudget }) {
         ref={bloomEffect as never}
         intensity={budget.bloomCap}
         luminanceThreshold={budget.bloomThreshold}
-        luminanceSmoothing={0.28}
+        luminanceSmoothing={0.32}
         mipmapBlur
       />
-      <Vignette eskil={false} offset={0.34} darkness={budget.vignetteDarkness} />
+      {budget.allowChromatic ? (
+        <ChromaticAberration
+          ref={chromaEffect as never}
+          offset={new Vector2(0.0008, 0.0004)}
+          radialModulation
+          modulationOffset={0.4}
+        />
+      ) : null}
+      <Vignette eskil={false} offset={0.28} darkness={budget.vignetteDarkness} />
     </EffectComposer>
   )
 }
 
 function VisibilityGate({ onPaused }: { onPaused: (paused: boolean) => void }) {
   useEffect(() => {
-    const onVis = () => {
-      const hidden = document.hidden
-      setPaused(hidden)
-      onPaused(hidden)
+    const apply = (paused: boolean) => {
+      setPaused(paused)
+      onPaused(paused)
     }
+    const onVis = () => apply(document.hidden)
     onVis()
     document.addEventListener('visibilitychange', onVis)
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [onPaused])
+  return null
+}
+
+/** Invalidate R3F on scroll/theme when continuous RAF is off (lite / reduced). */
+function DemandInvalidator({ enabled }: { enabled: boolean }) {
+  const invalidate = useThree((s) => s.invalidate)
+  const lastPaper = useRef(experienceState.paper)
+
+  useEffect(() => {
+    if (!enabled) return
+    // Warm a few frames so the frozen aura actually paints on mount
+    let boots = 0
+    let raf = 0
+    const boot = () => {
+      invalidate()
+      boots += 1
+      if (boots < 4) raf = requestAnimationFrame(boot)
+    }
+    boot()
+
+    const kick = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => invalidate())
+    }
+    const onScroll = () => kick()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    const id = window.setInterval(() => {
+      if (experienceState.paper !== lastPaper.current) {
+        lastPaper.current = experienceState.paper
+        kick()
+      }
+    }, 400)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.clearInterval(id)
+      cancelAnimationFrame(raf)
+    }
+  }, [enabled, invalidate])
+
   return null
 }
 
@@ -212,22 +238,17 @@ function ExperienceWorld({
   return (
     <>
       <ThemeFog />
-      <StudioLights animate={animate} />
+      <AtmosphereLights animate={animate} />
       <CameraRig animate={animate} />
-      <PerformanceMonitor
-        // Only decline — inclining mid-session causes AdaptiveDpr-style flicker
-        onDecline={onTierDecline}
-        flipflops={2}
-        factor={0.85}
-        step={0.15}
-      />
-      <group>
-        <ArchitectureAssemblage animate={animate} />
-        {budget.particles > 0 ? (
-          <ParticleMorphField count={budget.particles} animate={animate} />
-        ) : null}
-      </group>
-      <GroundStage budget={budget} />
+      <DemandInvalidator enabled={!budget.continuous} />
+      {budget.continuous ? (
+        <PerformanceMonitor onDecline={onTierDecline} flipflops={2} factor={0.85} step={0.15} />
+      ) : null}
+      <CinematicAuraField animate={animate} octaves={budget.auraOctaves} />
+      {/* Skip nebula when reduced — CSS still field covers presence */}
+      {animate && budget.particles > 0 ? (
+        <SpriteNebula count={budget.particles} animate={animate} />
+      ) : null}
       <PostFX budget={budget} />
     </>
   )
@@ -253,9 +274,19 @@ export function ExperienceScene({ className }: ExperienceSceneProps) {
     const next = resolveQualityTier({ mobile, saveData, reduced })
     setTier(next)
     setQualityTier(next)
+
+    const vv = window.visualViewport
+    const onViewport = () => window.dispatchEvent(new Event('resize'))
+    vv?.addEventListener('resize', onViewport)
+    vv?.addEventListener('scroll', onViewport)
+    return () => {
+      vv?.removeEventListener('resize', onViewport)
+      vv?.removeEventListener('scroll', onViewport)
+    }
   }, [reduced])
 
   const budget = useMemo(() => resolveRenderBudget(tier), [tier])
+  const continuous = budget.continuous && !reduced && !pausedRender
 
   const onTierDecline = () => {
     setTier((current) => {
@@ -263,23 +294,40 @@ export function ExperienceScene({ className }: ExperienceSceneProps) {
         setQualityTier('balanced')
         return 'balanced'
       }
+      if (current === 'balanced') {
+        setQualityTier('lite')
+        return 'lite'
+      }
       return current
     })
   }
 
   return (
     <PortfolioCanvas
-      className={className}
+      className={className ?? 'experience-gl absolute inset-0 !h-full !w-full'}
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        minHeight: '100%',
+        display: 'block',
+      }}
       lights="none"
       dpr={budget.dpr}
       antialias={budget.antialias}
       alpha={false}
-      preserveDrawingBuffer={tier !== 'lite'}
-      frameloop={pausedRender ? 'never' : 'always'}
-      camera={{ position: [0.15, 0.55, 5.6], fov: 40, near: 0.1, far: 50 }}
-      onCreated={({ gl }) => {
+      preserveDrawingBuffer={false}
+      frameloop={continuous ? 'always' : 'demand'}
+      camera={{ position: [0.05, 0.2, 6.2], fov: 42, near: 0.1, far: 60 }}
+      onCreated={({ gl, invalidate }) => {
         bumpLoadProgress(0.5)
         gl.setClearColor(experienceState.paper, 1)
+        gl.setPixelRatio(Math.min(window.devicePixelRatio, budget.dpr[1] ?? 1.5))
+        requestAnimationFrame(() => {
+          window.dispatchEvent(new Event('resize'))
+          invalidate()
+        })
       }}
     >
       {({ animate }) => (

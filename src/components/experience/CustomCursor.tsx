@@ -1,6 +1,5 @@
 'use client'
 
-import gsap from 'gsap'
 import { useEffect, useRef } from 'react'
 import { useFinePointer } from '@/lib/use-fine-pointer'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
@@ -23,20 +22,56 @@ export function CustomCursor() {
 
     document.documentElement.classList.add('has-custom-cursor')
 
+    let raf = 0
+    let running = false
+
+    const paint = () => {
+      const dx = target.current.x - pos.current.x
+      const dy = target.current.y - pos.current.y
+      pos.current.x += dx * 0.32
+      pos.current.y += dy * 0.32
+      const lagX = pos.current.x + dx * 0.45
+      const lagY = pos.current.y + dy * 0.45
+
+      if (dot.current) {
+        const hide = mode.current === 'view'
+        const s = hide ? 0 : 1
+        dot.current.style.transform = `translate3d(${target.current.x}px, ${target.current.y}px, 0) scale(${s})`
+        dot.current.style.opacity = hide ? '0' : '1'
+      }
+      if (ring.current) {
+        ring.current.style.transform = `translate3d(${lagX}px, ${lagY}px, 0)`
+      }
+
+      const settled = Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15
+      if (settled) {
+        running = false
+        raf = 0
+        return
+      }
+      raf = requestAnimationFrame(paint)
+    }
+
+    const kick = () => {
+      if (running) return
+      running = true
+      raf = requestAnimationFrame(paint)
+    }
+
     const onMove = (e: PointerEvent) => {
       target.current.x = e.clientX
       target.current.y = e.clientY
+      kick()
     }
 
     const setMode = (next: CursorMode, text = '') => {
       mode.current = next
-      if (ring.current) {
-        ring.current.dataset.mode = next
-      }
+      if (ring.current) ring.current.dataset.mode = next
       if (label.current) {
         label.current.textContent = text
         label.current.style.opacity = text ? '1' : '0'
       }
+      kick()
     }
 
     const onOver = (e: PointerEvent) => {
@@ -51,28 +86,6 @@ export function CustomCursor() {
 
     window.addEventListener('pointermove', onMove, { passive: true })
     document.addEventListener('pointerover', onOver, { passive: true })
-
-    let raf = 0
-    const tick = () => {
-      pos.current.x += (target.current.x - pos.current.x) * 0.32
-      pos.current.y += (target.current.y - pos.current.y) * 0.32
-      const lagX = pos.current.x + (target.current.x - pos.current.x) * 0.45
-      const lagY = pos.current.y + (target.current.y - pos.current.y) * 0.45
-
-      if (dot.current) {
-        gsap.set(dot.current, {
-          x: target.current.x,
-          y: target.current.y,
-          opacity: mode.current === 'view' ? 0 : 1,
-          scale: mode.current === 'view' ? 0 : 1,
-        })
-      }
-      if (ring.current) {
-        gsap.set(ring.current, { x: lagX, y: lagY })
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
 
     return () => {
       cancelAnimationFrame(raf)

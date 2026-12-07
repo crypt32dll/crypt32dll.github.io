@@ -9,6 +9,7 @@ type Options = {
   selector?: string
   y?: number
   duration?: number
+  stagger?: number
   enabled?: boolean
 }
 
@@ -22,8 +23,9 @@ export function useViewportReveal(
   {
     threshold = 0.92,
     selector = '[data-case-reveal]',
-    y = 24,
-    duration = 0.7,
+    y = 28,
+    duration = 0.85,
+    stagger = 0.07,
     enabled = true,
   }: Options = {},
 ): void {
@@ -38,14 +40,18 @@ export function useViewportReveal(
     const pending = new Set(nodes)
     let raf = 0
     let running = true
+    let wave = 0
 
     const reveal = (node: HTMLElement) => {
       pending.delete(node)
+      const delay = wave * stagger
+      wave += 1
       gsap.to(node, {
         opacity: 1,
         y: 0,
         duration,
-        ease: 'power2.out',
+        delay,
+        ease: 'power3.out',
         overwrite: true,
         onComplete: () => {
           node.dataset.revealVisible = 'true'
@@ -76,5 +82,5 @@ export function useViewportReveal(
       cancelAnimationFrame(raf)
       gsap.killTweensOf(nodes)
     }
-  }, [rootRef, key, threshold, selector, y, duration, enabled])
+  }, [rootRef, key, threshold, selector, y, duration, stagger, enabled])
 }

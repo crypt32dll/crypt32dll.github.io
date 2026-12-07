@@ -10,8 +10,6 @@ export type Project = {
   links: { label: LocalizedString; url: string }[]
   body: LocalizedString
   highlights: LocalizedString[]
-  /** Optional WebGL vignette on case study pages */
-  sceneId?: 'commerce-pipeline' | 'content-lake' | 'platform-graph' | 'performance-pulse'
 }
 
 export const projects: Project[] = [
@@ -22,8 +20,8 @@ export const projects: Project[] = [
       en: 'Composable Commerce Platform',
     },
     summary: {
-      de: 'Headless Storefront auf Next.js mit Payload CMS — API-first statt Monolith, mit Observability und Deploy auf Vercel.',
-      en: 'Headless storefront on Next.js with Payload CMS — API-first instead of a monolith, with observability and deploy on Vercel.',
+      de: 'Headless Storefront auf Next.js mit Payload CMS. API-first statt Monolith, mit Observability und Deploy auf Vercel.',
+      en: 'Headless storefront on Next.js with Payload CMS. API-first instead of a monolith, with observability and deploy on Vercel.',
     },
     role: {
       de: 'Frontend Architect',
@@ -31,11 +29,10 @@ export const projects: Project[] = [
     },
     stack: ['Next.js', 'TypeScript', 'Payload CMS', 'Sentry', 'Vercel'],
     featured: true,
-    sceneId: 'commerce-pipeline',
     links: [],
     body: {
-      de: 'Frontend, Backend und CMS bewusst entkoppelt. Für diese Plattform habe ich die Architektur der Storefront, das Content-Modell und die Integrationsschicht verantwortet — mit klaren Schnittstellen statt impliziter Abhängigkeiten. Sentry und Vercel halten Fehlerbilder und Releases messbar. Ergebnis: kürzere Release-Zyklen, unabhängige Teams und die Freiheit, jedes System für seinen Job zu wählen.',
-      en: 'Frontend, backend, and CMS deliberately decoupled. For this platform I owned the storefront architecture, content model, and integration layer — clean interfaces instead of implicit coupling. Sentry and Vercel keep error signals and releases measurable. Result: shorter release cycles, independent teams, and the freedom to pick each system for its job.',
+      de: 'Frontend, Backend und CMS bewusst entkoppelt. Für diese Plattform habe ich die Architektur der Storefront, das Content-Modell und die Integrationsschicht verantwortet, mit klaren Schnittstellen statt impliziter Abhängigkeiten. Sentry und Vercel halten Fehlerbilder und Releases messbar. Ergebnis: kürzere Release-Zyklen, unabhängige Teams und die Freiheit, jedes System für seinen Job zu wählen.',
+      en: 'Frontend, backend, and CMS deliberately decoupled. For this platform I owned the storefront architecture, content model, and integration layer, with clean interfaces instead of implicit coupling. Sentry and Vercel keep error signals and releases measurable. Result: shorter release cycles, independent teams, and the freedom to pick each system for its job.',
     },
     highlights: [
       {
@@ -59,8 +56,8 @@ export const projects: Project[] = [
       en: 'Structured Content & Content Lake',
     },
     summary: {
-      de: 'Content modellieren wie Daten — mit Sanity als Content Lake, angebunden an Shopify und Auth0 für skalierbare, wiederverwendbare Inhalte.',
-      en: 'Model content like data — with Sanity as the content lake, connected to Shopify and Auth0 for scalable, reusable content.',
+      de: 'Content modellieren wie Daten, mit Sanity als Content Lake, angebunden an Shopify und Auth0 für skalierbare, wiederverwendbare Inhalte.',
+      en: 'Model content like data, with Sanity as the content lake, connected to Shopify and Auth0 for scalable, reusable content.',
     },
     role: {
       de: 'Frontend Architect · Content Modeling',
@@ -68,11 +65,10 @@ export const projects: Project[] = [
     },
     stack: ['Sanity', 'Shopify', 'Auth0', 'Next.js', 'TypeScript', 'Vercel'],
     featured: true,
-    sceneId: 'content-lake',
     links: [],
     body: {
-      de: 'Structured Content ist der eigentliche Gamechanger — nicht nur das CMS-Produkt selbst. Mit Sanity als Single Source of Truth habe ich Content-Modelle entworfen, die Redaktion, Commerce (Shopify) und Auth (Auth0) verbinden: typisierte Schemas, klare Ownership und Frontend-Consumption über stabile APIs. Ausspielung und Deploy liefen über Next.js auf Vercel.',
-      en: 'Structured content is the real game-changer — not just the CMS product itself. With Sanity as the single source of truth I designed content models that connect editorial, commerce (Shopify), and auth (Auth0): typed schemas, clear ownership, and frontend consumption through stable APIs. Delivery and deploy ran on Next.js on Vercel.',
+      de: 'Structured Content ist der eigentliche Gamechanger, nicht nur das CMS-Produkt selbst. Mit Sanity als Single Source of Truth habe ich Content-Modelle entworfen, die Redaktion, Commerce (Shopify) und Auth (Auth0) verbinden: typisierte Schemas, klare Ownership und Frontend-Consumption über stabile APIs. Ausspielung und Deploy liefen über Next.js auf Vercel.',
+      en: 'Structured content is the real game-changer, not just the CMS product itself. With Sanity as the single source of truth I designed content models that connect editorial, commerce (Shopify), and auth (Auth0): typed schemas, clear ownership, and frontend consumption through stable APIs. Delivery and deploy ran on Next.js on Vercel.',
     },
     highlights: [
       {
@@ -105,11 +101,10 @@ export const projects: Project[] = [
     },
     stack: ['React', 'Vue.js', 'TypeScript', 'Storybook', 'CI/CD'],
     featured: true,
-    sceneId: 'platform-graph',
     links: [],
     body: {
-      de: 'Über Jahre habe ich Frontend-Teams dabei unterstützt, von Projekt-Silos zu einer gemeinsamen Plattform zu kommen. Dazu gehören konsistente Tooling-Standards, wiederverwendbare Komponenten, Performance-Leitplanken und klare Ownership — damit Features schneller landen, ohne Qualität zu opfern.',
-      en: 'Over the years I have helped frontend teams move from project silos to a shared platform. That includes consistent tooling standards, reusable components, performance guardrails, and clear ownership — so features ship faster without sacrificing quality.',
+      de: 'Über Jahre habe ich Frontend-Teams dabei unterstützt, von Projekt-Silos zu einer gemeinsamen Plattform zu kommen. Dazu gehören konsistente Tooling-Standards, wiederverwendbare Komponenten, Performance-Leitplanken und klare Ownership, damit Features schneller landen, ohne Qualität zu opfern.',
+      en: 'Over the years I have helped frontend teams move from project silos to a shared platform. That includes consistent tooling standards, reusable components, performance guardrails, and clear ownership, so features ship faster without sacrificing quality.',
     },
     highlights: [
       {
@@ -133,8 +128,8 @@ export const projects: Project[] = [
       en: 'Performance Architecture',
     },
     summary: {
-      de: 'LCP, INP und CLS als feste Architektur-Ziele — nicht als Afterthought nach dem Launch.',
-      en: 'LCP, INP, and CLS as fixed architectural goals — not an afterthought after launch.',
+      de: 'LCP, INP und CLS als feste Architektur-Ziele, nicht als Afterthought nach dem Launch.',
+      en: 'LCP, INP, and CLS as fixed architectural goals, not an afterthought after launch.',
     },
     role: {
       de: 'Frontend Architect',
@@ -142,11 +137,10 @@ export const projects: Project[] = [
     },
     stack: ['Next.js', 'RSC', 'SEO', 'GEO', 'JSON-LD', 'Core Web Vitals'],
     featured: false,
-    sceneId: 'performance-pulse',
     links: [],
     body: {
       de: 'Frontend Performance ist für mich kein Tuning-Sprint, sondern Teil der Architektur: Streaming, Caching-Strategien, kritische Rendering-Pfade und messbare Budgets. Ich setze CWV-Ziele früh, instrumentiere sie und halte sie über Releases hinweg.',
-      en: 'Frontend performance is not a tuning sprint for me — it is part of the architecture: streaming, caching strategies, critical rendering paths, and measurable budgets. I set CWV targets early, instrument them, and hold them across releases.',
+      en: 'Frontend performance is not a tuning sprint for me. It is part of the architecture: streaming, caching strategies, critical rendering paths, and measurable budgets. I set CWV targets early, instrument them, and hold them across releases.',
     },
     highlights: [
       {

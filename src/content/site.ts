@@ -4,8 +4,8 @@ export const site = {
   name: 'Fabian Schultz-Fademrecht',
   shortName: 'Fabian',
   tagline: {
-    de: 'Frontend Architect · Composable Systems',
-    en: 'Frontend Architect · Composable Systems',
+    de: 'Frontend & Solution Architect · Composable Systems',
+    en: 'Frontend & Solution Architect · Composable Systems',
   },
   social: {
     linkedin: 'https://www.linkedin.com/in/fabian-schultz-fademrecht-2223162a0/',

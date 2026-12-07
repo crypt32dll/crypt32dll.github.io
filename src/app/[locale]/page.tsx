@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const homepage = content.getHomepage()
   return pageMetadata({
     locale,
-    title: 'Fabian Schultz-Fademrecht — Frontend Architect | Composable Systems',
+    title: 'Fabian Schultz-Fademrecht · Frontend & Solution Architect | Composable Systems',
     description: t(homepage.hero.subline, locale),
     absoluteTitle: true,
   })

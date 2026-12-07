@@ -3,10 +3,10 @@ type ActiveViewTransition = {
 }
 
 /** Keep in sync with `--vt-move` in globals.css */
-export const PROJECT_MORPH_MS = 900
+export const PROJECT_MORPH_MS = 680
 
 /** Pause after morph before copy fade-up starts */
-export const PROJECT_COPY_BREATH_MS = 80
+export const PROJECT_COPY_BREATH_MS = 40
 
 function getActiveViewTransition(): ActiveViewTransition | null {
   const doc = document as Document & {

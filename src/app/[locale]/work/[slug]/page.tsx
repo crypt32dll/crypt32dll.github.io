@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     locale,
     path: `work/${project.slug}`,
-    title: `${t(project.title, locale)} — Case Study`,
+    title: `${t(project.title, locale)} · Case Study`,
     description: t(project.summary, locale),
   })
 }

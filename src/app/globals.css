@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
-/* Cinematic void as default site identity (own palette — not RB6 teal) */
+/* Cinematic void + champagne — dark is the brand; day is a cool stone counterpoint */
 @theme {
-  --color-paper: #08090c;
-  --color-paper-elevated: #111318;
-  --color-ink: #f2f0eb;
-  --color-ink-muted: #a8a29a;
-  --color-ink-faint: #8a847c;
-  /* Warm accent tuned for ≥4.5:1 on paper / elevated (small uppercase labels) */
-  --color-accent: #d4b08a;
-  --color-accent-soft: #e0bc96;
-  --color-accent-on: #0c0b09;
-  --color-line: #2a2d35;
-  --color-line-strong: #3d424c;
+  --color-paper: #07080b;
+  --color-paper-elevated: #101218;
+  --color-ink: #f3f1ec;
+  /* Muted still ≥4.5:1 on paper for small labels over stage */
+  --color-ink-muted: #c4beb4;
+  --color-ink-faint: #9a948c;
+  /* Champagne ≥4.5:1 on paper for small labels */
+  --color-accent: #d6b28a;
+  --color-accent-soft: #e2c19a;
+  --color-accent-on: #0b0a08;
+  --color-line: #262930;
+  --color-line-strong: #3a3f48;
   --radius: 0.125rem;
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --font-body: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
@@ -20,32 +21,31 @@
   --space-block: clamp(1.5rem, 4vw, 2.5rem);
 }
 
-/* Day mode: cooler stone + higher type contrast over the WebGL stage */
+/* Day: cool limestone (not cream/terracotta AI cluster) + same champagne family */
 html:not(.dark) {
-  --color-paper: #e8e6df;
-  --color-paper-elevated: #f4f2eb;
-  --color-ink: #0e0d0b;
-  --color-ink-muted: #3a3630;
-  --color-ink-faint: #564f46;
-  /* Darker bronze — previous #8a6240 was ~4.3:1 on paper (AA fail for small text) */
-  --color-accent: #5c391c;
-  --color-accent-soft: #6b4423;
-  --color-accent-on: #f7f5ef;
-  --color-line: #c7c1b6;
-  --color-line-strong: #9e9688;
+  --color-paper: #e4e7ea;
+  --color-paper-elevated: #eef1f3;
+  --color-ink: #12141a;
+  --color-ink-muted: #3c424c;
+  --color-ink-faint: #5a616c;
+  --color-accent: #8a6238;
+  --color-accent-soft: #9a7246;
+  --color-accent-on: #f7f5f0;
+  --color-line: #c5cbd2;
+  --color-line-strong: #9aa3ae;
 }
 
 .dark {
-  --color-paper: #08090c;
-  --color-paper-elevated: #111318;
-  --color-ink: #f2f0eb;
-  --color-ink-muted: #a8a29a;
-  --color-ink-faint: #8a847c;
-  --color-accent: #d4b08a;
-  --color-accent-soft: #e0bc96;
-  --color-accent-on: #0c0b09;
-  --color-line: #2a2d35;
-  --color-line-strong: #3d424c;
+  --color-paper: #07080b;
+  --color-paper-elevated: #101218;
+  --color-ink: #f3f1ec;
+  --color-ink-muted: #c4beb4;
+  --color-ink-faint: #9a948c;
+  --color-accent: #d6b28a;
+  --color-accent-soft: #e2c19a;
+  --color-accent-on: #0b0a08;
+  --color-line: #262930;
+  --color-line-strong: #3a3f48;
 }
 
 @layer base {
@@ -209,11 +209,36 @@ html:not(.dark) body::before {
   }
 }
 
+/* Full-viewport stage — inset + min-height covers mobile URL-bar chrome */
+.experience-stage {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100svh;
+}
+
+@supports (height: 100dvh) {
+  .experience-stage {
+    min-height: 100dvh;
+  }
+}
+
+.experience-stage__canvas,
+.experience-stage__canvas > *,
+.experience-stage__canvas canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
 .experience-atmosphere {
   background:
     radial-gradient(
       ellipse 70% 55% at 72% 28%,
-      color-mix(in srgb, var(--color-accent) 16%, transparent),
+      color-mix(in srgb, var(--color-accent) 12%, transparent),
       transparent 64%
     ),
     radial-gradient(
@@ -226,6 +251,123 @@ html:not(.dark) body::before {
       color-mix(in srgb, var(--color-paper-elevated) 22%, transparent),
       transparent 70%
     );
+}
+
+/*
+  Frozen cinematic field for reduced / no-motion.
+  Hidden by default; shown when stage is still so the backdrop stays present
+  without RAF, grain, or leaks.
+*/
+.experience-still {
+  display: none;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 55% 48% at 68% 32%,
+      color-mix(in srgb, var(--color-accent) 34%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 48% 42% at 22% 58%,
+      color-mix(in srgb, var(--color-accent-soft) 22%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(
+      circle at 78% 72%,
+      color-mix(in srgb, var(--color-accent) 16%, transparent),
+      transparent 46%
+    ),
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--color-paper-elevated) 55%, transparent),
+      transparent 38%,
+      color-mix(in srgb, var(--color-accent) 10%, transparent) 72%,
+      color-mix(in srgb, var(--color-paper) 40%, transparent)
+    );
+  opacity: 0.92;
+}
+
+.experience-stage--still .experience-still,
+html[data-reduce-motion="true"] .experience-still {
+  display: block;
+  z-index: 1; /* above opaque WebGL so the frozen field always reads */
+}
+
+.experience-stage--still .experience-stage__canvas,
+html[data-reduce-motion="true"] .experience-stage__canvas {
+  z-index: 0;
+  opacity: 0.7; /* soft GL under the CSS field */
+}
+
+.experience-stage--still .experience-atmosphere,
+html[data-reduce-motion="true"] .experience-atmosphere {
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 70% 26%,
+      color-mix(in srgb, var(--color-accent) 22%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 60% 50% at 14% 74%,
+      color-mix(in srgb, var(--color-accent-soft) 14%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      circle at 50% 48%,
+      color-mix(in srgb, var(--color-paper-elevated) 40%, transparent),
+      transparent 72%
+    );
+}
+
+html:not(.dark) .experience-still {
+  background:
+    radial-gradient(
+      ellipse 55% 48% at 68% 32%,
+      color-mix(in srgb, var(--color-accent) 22%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 48% 42% at 22% 58%,
+      color-mix(in srgb, var(--color-accent-soft) 14%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--color-paper) 70%, transparent),
+      color-mix(in srgb, var(--color-paper-elevated) 55%, transparent) 45%,
+      color-mix(in srgb, var(--color-accent) 8%, transparent)
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion="false"]) .experience-still {
+    display: block;
+    z-index: 1;
+  }
+
+  html:not([data-reduce-motion="false"]) .experience-stage__canvas {
+    z-index: 0;
+    opacity: 0.7;
+  }
+
+  html:not([data-reduce-motion="false"]) .experience-atmosphere {
+    background:
+      radial-gradient(
+        ellipse 80% 60% at 70% 26%,
+        color-mix(in srgb, var(--color-accent) 22%, transparent),
+        transparent 68%
+      ),
+      radial-gradient(
+        ellipse 60% 50% at 14% 74%,
+        color-mix(in srgb, var(--color-accent-soft) 14%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        circle at 50% 48%,
+        color-mix(in srgb, var(--color-paper-elevated) 40%, transparent),
+        transparent 72%
+      );
+  }
 }
 
 .experience-fallback {
@@ -283,105 +425,524 @@ html:not(.dark) .experience-fallback {
     );
 }
 
-/* Reading veil over the fixed stage — day needs more paper, night stays subtle */
+/*
+  Reading veil for contrast over the cinematic stage.
+  Soft washes only (no frame lines). Specificity ascending.
+*/
 .experience-read-scrim {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-paper) 12%, transparent),
-      transparent 28%,
-      color-mix(in srgb, var(--color-paper) 22%, transparent)
+    radial-gradient(
+      ellipse 120% 95% at 18% 36%,
+      color-mix(in srgb, var(--color-paper) 92%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse 90% 70% at 72% 62%,
+      color-mix(in srgb, var(--color-paper) 48%, transparent),
+      transparent 58%
     ),
     linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--color-paper) 34%, transparent),
-      color-mix(in srgb, var(--color-paper) 10%, transparent) 28%,
-      transparent 52%
+      180deg,
+      color-mix(in srgb, var(--color-paper) 52%, transparent),
+      color-mix(in srgb, var(--color-paper) 28%, transparent) 26%,
+      color-mix(in srgb, var(--color-paper) 38%, transparent) 55%,
+      color-mix(in srgb, var(--color-paper) 58%, transparent)
     );
+}
+
+@media (max-width: 768px) {
+  .experience-read-scrim {
+    background:
+      radial-gradient(
+        ellipse 150% 110% at 50% 28%,
+        color-mix(in srgb, var(--color-paper) 94%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-paper) 64%, transparent),
+        color-mix(in srgb, var(--color-paper) 46%, transparent) 32%,
+        color-mix(in srgb, var(--color-paper) 58%, transparent) 62%,
+        color-mix(in srgb, var(--color-paper) 72%, transparent)
+      );
+  }
+}
+
+.experience-stage--still .experience-read-scrim {
+  opacity: 0.78;
 }
 
 html:not(.dark) .experience-read-scrim {
   background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-paper) 72%, transparent),
-      color-mix(in srgb, var(--color-paper) 42%, transparent) 32%,
-      color-mix(in srgb, var(--color-paper) 58%, transparent)
+    radial-gradient(
+      ellipse 120% 95% at 16% 34%,
+      color-mix(in srgb, var(--color-paper) 96%, transparent),
+      transparent 64%
     ),
     linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--color-paper) 78%, transparent),
-      color-mix(in srgb, var(--color-paper) 38%, transparent) 34%,
-      color-mix(in srgb, var(--color-paper) 12%, transparent) 62%,
-      transparent 78%
+      180deg,
+      color-mix(in srgb, var(--color-paper) 88%, transparent),
+      color-mix(in srgb, var(--color-paper) 72%, transparent) 40%,
+      color-mix(in srgb, var(--color-paper) 86%, transparent)
     );
 }
 
+html[data-reduce-motion="true"] .experience-read-scrim {
+  opacity: 0.78;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion="false"]) .experience-read-scrim {
+    opacity: 0.78;
+  }
+}
+
+/* Type over stage: lift ink without hard rules */
+.copy-over-stage h1,
+.copy-over-stage h2,
+.copy-over-stage h3,
+.copy-over-stage h4,
+.copy-over-stage p,
+.copy-over-stage li,
+.copy-over-stage span {
+  text-shadow:
+    0 1px 2px color-mix(in srgb, var(--color-paper) 80%, transparent),
+    0 0 28px color-mix(in srgb, var(--color-paper) 88%, transparent),
+    0 0 52px color-mix(in srgb, var(--color-paper) 70%, transparent);
+}
+
+.read-panel {
+  background: color-mix(in srgb, var(--color-paper-elevated) 98%, transparent);
+  border-radius: var(--radius);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .read-panel {
+    background: color-mix(in srgb, var(--color-paper-elevated) 94%, transparent);
+    backdrop-filter: blur(14px) saturate(1.05);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+  }
+}
+
+html:not(.dark) .read-panel {
+  background: color-mix(in srgb, var(--color-paper-elevated) 99%, transparent);
+}
+
+@media (max-width: 768px) {
+  .read-panel {
+    background: color-mix(in srgb, var(--color-paper-elevated) 99%, transparent);
+  }
+}
+
 .experience-project-shell {
-  border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
-  background: color-mix(in srgb, var(--color-paper-elevated) 55%, transparent);
-  border-radius: 0.35rem;
-}
-
-/* Frosted reading surfaces over WebGL — keep sparse */
-.glass-panel {
-  border: 1px solid color-mix(in srgb, var(--color-line) 55%, transparent);
-  background: color-mix(in srgb, var(--color-paper-elevated) 72%, transparent);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
-  border-radius: 0.35rem;
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent);
-}
-
-.glass-panel-soft {
-  border: 1px solid color-mix(in srgb, var(--color-line) 40%, transparent);
-  background: color-mix(in srgb, var(--color-paper) 55%, transparent);
-  backdrop-filter: blur(12px) saturate(1.1);
-  -webkit-backdrop-filter: blur(12px) saturate(1.1);
-  border-radius: 0.35rem;
-}
-
-html:not(.dark) .glass-panel {
-  background: color-mix(in srgb, var(--color-paper-elevated) 96%, transparent);
-  border-color: color-mix(in srgb, var(--color-line) 70%, transparent);
-  box-shadow:
-    0 12px 36px color-mix(in srgb, var(--color-ink) 8%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
-}
-
-html:not(.dark) .glass-panel-soft {
-  background: color-mix(in srgb, var(--color-paper) 88%, transparent);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-panel {
-    background: color-mix(in srgb, var(--color-paper-elevated) 92%, transparent);
-  }
-
-  .glass-panel-soft {
-    background: color-mix(in srgb, var(--color-paper) 88%, transparent);
-  }
+  background: color-mix(in srgb, var(--color-paper-elevated) 88%, transparent);
+  border-radius: var(--radius);
 }
 
 /*
-  Soft type lift over busy stage pixels in day mode.
-  Prefer paper scrim + text-shadow over blend modes:
-  color-dodge washes light UIs; difference/multiply fights glass cards.
+  Reading surfaces over WebGL — tone step, not frosted glass farm.
+  Blur only on fine pointers; coarse devices get opaque fills (Safari cost).
 */
+.glass-panel,
+.surface-panel {
+  border: 0;
+  background: color-mix(in srgb, var(--color-paper-elevated) 88%, transparent);
+  border-radius: var(--radius);
+}
+
+.glass-panel-soft {
+  border: 0;
+  background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  border-radius: var(--radius);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-panel {
+    background: color-mix(in srgb, var(--color-paper-elevated) 78%, transparent);
+    backdrop-filter: blur(10px) saturate(1.08);
+    -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  }
+
+  .glass-panel-soft {
+    background: color-mix(in srgb, var(--color-paper) 72%, transparent);
+    backdrop-filter: blur(8px) saturate(1.05);
+    -webkit-backdrop-filter: blur(8px) saturate(1.05);
+  }
+}
+
+html:not(.dark) .glass-panel,
+html:not(.dark) .surface-panel {
+  background: color-mix(in srgb, var(--color-paper-elevated) 97%, transparent);
+  border-color: color-mix(in srgb, var(--color-line) 75%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 45%, transparent);
+}
+
+html:not(.dark) .glass-panel-soft {
+  background: color-mix(in srgb, var(--color-paper) 94%, transparent);
+}
+
+.work-carousel-card.glass-panel {
+  background: color-mix(in srgb, var(--color-paper-elevated) 94%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+html:not(.dark) .work-carousel-card.glass-panel {
+  background: color-mix(in srgb, var(--color-paper-elevated) 98%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 50%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .work-carousel-card.glass-panel {
+    backdrop-filter: blur(12px) saturate(1.1);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  }
+}
+
 html:not(.dark) .copy-over-stage h1,
 html:not(.dark) .copy-over-stage h2,
 html:not(.dark) .copy-over-stage h3,
-html:not(.dark) .copy-over-stage p {
+html:not(.dark) .copy-over-stage h4,
+html:not(.dark) .copy-over-stage p,
+html:not(.dark) .copy-over-stage li,
+html:not(.dark) .copy-over-stage span {
   text-shadow:
-    0 1px 0 color-mix(in srgb, var(--color-paper) 55%, transparent),
-    0 0 24px color-mix(in srgb, var(--color-paper) 70%, transparent);
+    0 1px 0 color-mix(in srgb, var(--color-paper) 70%, transparent),
+    0 0 32px color-mix(in srgb, var(--color-paper) 82%, transparent);
 }
 
 .hero-clip {
   clip-path: inset(0 0 100% 0);
+}
+
+/* —— Cinematic GSAP overlay (grain / leaks / flares) —— */
+.cinematic-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.28;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .cinematic-overlay {
+    opacity: 0.12;
+  }
+
+  .cinematic-overlay__grain {
+    opacity: 0.03;
+  }
+
+  .cinematic-overlay__leak,
+  .cinematic-overlay__flare {
+    display: none;
+  }
+}
+
+.cinematic-overlay__leak {
+  position: absolute;
+  width: min(70vw, 42rem);
+  height: min(70vw, 42rem);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 55%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 18%, transparent) 42%,
+    transparent 70%
+  );
+  filter: blur(28px);
+  will-change: transform, opacity;
+}
+
+.cinematic-overlay__flare {
+  position: absolute;
+  width: min(48vw, 28rem);
+  height: min(48vw, 28rem);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, #fff 70%, var(--color-accent)) 0%,
+    color-mix(in srgb, var(--color-accent) 35%, transparent) 35%,
+    transparent 68%
+  );
+  filter: blur(12px);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.cinematic-overlay__grain {
+  position: absolute;
+  inset: -20%;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  animation: cinematic-grain 0.45s steps(3) infinite;
+}
+
+@keyframes cinematic-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  33% {
+    transform: translate(-1.5%, 1%);
+  }
+  66% {
+    transform: translate(1%, -1.5%);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
+html:not(.dark) .cinematic-overlay {
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+}
+
+html[data-reduce-motion="true"] .cinematic-overlay {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion="false"]) .cinematic-overlay {
+    display: none;
+  }
+}
+
+/* Horizontal skills track — GPU-friendly transforms only */
+.skills-track {
+  will-change: transform;
+}
+
+.skills-panel {
+  will-change: transform, opacity;
+}
+
+/* CV skill tree — trunk → branch → leaves (same skills as marquee) */
+.skill-tree {
+  position: relative;
+  padding-left: 0.25rem;
+}
+
+.skill-tree__root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.skill-tree__root-label {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-accent);
+  padding: 0.55rem 0.9rem;
+  background: color-mix(in srgb, var(--color-paper-elevated) 92%, transparent);
+  border-radius: var(--radius);
+}
+
+.skill-tree__branches {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.15rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  display: grid;
+  gap: 1.35rem;
+}
+
+.skill-tree__branch {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.skill-tree__branch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.85rem;
+  width: 1.05rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+}
+
+.skill-tree__branch-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.skill-tree__node {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.skill-tree__branch-label {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+
+.skill-tree__leaves {
+  list-style: none;
+  margin: 0.65rem 0 0;
+  padding: 0 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.55rem;
+  border-left: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+}
+
+.skill-tree__leaf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.skill-tree__leaf-mark {
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-accent) 70%, var(--color-ink-muted));
+  flex-shrink: 0;
+}
+
+.skill-tree__leaf-label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--color-ink) 88%, transparent);
+  padding: 0.28rem 0.55rem;
+  background: color-mix(in srgb, var(--color-paper-elevated) 88%, transparent);
+  border-radius: var(--radius);
+}
+
+@media (min-width: 768px) {
+  .skill-tree__branches {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    row-gap: 1.5rem;
+    padding-left: 1.35rem;
+  }
+}
+
+/* Infinite stack marquee — CSS transform (cheaper than GSAP ticker) */
+.marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.marquee__track {
+  display: flex;
+  width: max-content;
+  gap: 2.5rem;
+  align-items: center;
+  animation: marquee-scroll 48s linear infinite;
+  will-change: transform;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee__item {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  white-space: nowrap;
+}
+
+.marquee__item::after {
+  content: "·";
+  margin-left: 2.5rem;
+  color: color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+
+/* Reduced motion: every stack item stays visible (wrap, no clip/dup) */
+.marquee--static,
+html[data-reduce-motion="true"] .marquee {
+  overflow: visible;
+  mask-image: none;
+  padding-inline: var(--container-pad, 1.25rem);
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.marquee--static .marquee__track,
+html[data-reduce-motion="true"] .marquee__track {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  justify-content: center;
+  gap: 0.65rem 1.35rem;
+  transform: none !important;
+  animation: none !important;
+  will-change: auto;
+}
+
+.marquee--static .marquee__item,
+html[data-reduce-motion="true"] .marquee__item {
+  flex-shrink: 1;
+  white-space: normal;
+  color: color-mix(in srgb, var(--color-ink) 88%, transparent);
+}
+
+.marquee--static .marquee__item::after,
+html[data-reduce-motion="true"] .marquee__item::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion="false"]) .marquee {
+    overflow: visible;
+    mask-image: none;
+    padding-inline: var(--container-pad, 1.25rem);
+    max-width: 72rem;
+    margin-inline: auto;
+  }
+
+  html:not([data-reduce-motion="false"]) .marquee__track {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    gap: 0.65rem 1.35rem;
+    transform: none !important;
+    animation: none !important;
+    will-change: auto;
+  }
+
+  html:not([data-reduce-motion="false"]) .marquee__item {
+    flex-shrink: 1;
+    white-space: normal;
+    color: color-mix(in srgb, var(--color-ink) 88%, transparent);
+  }
+
+  html:not([data-reduce-motion="false"]) .marquee__item::after {
+    display: none;
+  }
 }
 
 .intro-loader {
@@ -560,28 +1121,6 @@ html.lenis body {
 
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
-}
-
-.work-carousel-card.glass-panel {
-  background: color-mix(in srgb, var(--color-paper-elevated) 84%, transparent);
-  backdrop-filter: blur(22px) saturate(1.2);
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  box-shadow:
-    0 18px 48px color-mix(in srgb, #000 22%, transparent),
-    inset 0 1px 0 color-mix(in srgb, var(--color-ink) 8%, transparent);
-}
-
-html:not(.dark) .work-carousel-card.glass-panel {
-  background: color-mix(in srgb, var(--color-paper-elevated) 94%, transparent);
-  box-shadow:
-    0 14px 40px color-mix(in srgb, var(--color-ink) 10%, transparent),
-    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .work-carousel-card.glass-panel {
-    background: color-mix(in srgb, var(--color-paper-elevated) 96%, transparent);
-  }
 }
 
 .about-portrait-frame {
@@ -922,24 +1461,21 @@ html[data-reduce-motion="true"] ::view-transition-group(*) {
 
 [data-project-hero-copy] {
   opacity: 0;
-  transform: translateY(1.25rem);
-  filter: blur(6px);
+  transform: translateY(0.85rem);
 }
 
 [data-project-hero-copy].is-hero-revealed {
-  animation: hero-copy-reveal 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-copy-reveal 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes hero-copy-reveal {
   from {
     opacity: 0;
-    transform: translateY(1.25rem);
-    filter: blur(6px);
+    transform: translateY(0.85rem);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
@@ -947,7 +1483,6 @@ html[data-reduce-motion="true"] [data-project-hero-copy],
 html[data-reduce-motion="true"] [data-case-reveal] {
   opacity: 1;
   transform: none;
-  filter: none;
   animation: none;
 }
 
@@ -956,7 +1491,6 @@ html[data-reduce-motion="true"] [data-case-reveal] {
   html:not([data-reduce-motion="false"]) [data-case-reveal] {
     opacity: 1;
     transform: none;
-    filter: none;
     animation: none;
   }
 }
@@ -965,9 +1499,9 @@ html[data-reduce-motion="true"] [data-case-reveal] {
 :root {
   --vt-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --vt-ease-app: cubic-bezier(0.32, 0.72, 0, 1);
-  --vt-exit: 180ms;
-  --vt-enter: 480ms;
-  --vt-move: 900ms;
+  --vt-exit: 160ms;
+  --vt-enter: 380ms;
+  --vt-move: 680ms;
 }
 
 ::view-transition {
