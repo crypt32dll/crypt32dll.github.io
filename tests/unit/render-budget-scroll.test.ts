@@ -16,29 +16,32 @@ describe('resolveRenderBudget', () => {
     }
   })
 
-  it('keeps AA on cinematic while capping MSAA for EffectComposer cost', () => {
+  it('keeps every tier on demand frames for scroll FPS', () => {
+    for (const tier of ['cinematic', 'balanced', 'lite'] as const) {
+      const budget = resolveRenderBudget(tier)
+      expect(budget.continuous).toBe(false)
+      expect(budget.postFx).toBe(false)
+      expect(budget.dpr[1]).toBeLessThanOrEqual(1.1)
+    }
+  })
+
+  it('keeps desktop balanced CSS-only (no aura / particles)', () => {
+    const balanced = resolveRenderBudget('balanced')
+    expect(balanced.particles).toBe(0)
+    expect(balanced.aura).toBe(false)
+    expect(balanced.antialias).toBe(false)
+  })
+
+  it('caps cinematic particles for occasional demand paints', () => {
     const cinematic = resolveRenderBudget('cinematic')
-    expect(cinematic.antialias).toBe(true)
+    expect(cinematic.aura).toBe(true)
+    expect(cinematic.particles).toBeLessThanOrEqual(64)
     expect(cinematic.multisampling).toBe(0)
-    expect(cinematic.dpr[1]).toBeLessThanOrEqual(1.5)
-    expect(cinematic.particles).toBeLessThanOrEqual(240)
   })
 
-  it('caps bloom below soft wash levels', () => {
-    const cinematic = resolveRenderBudget('cinematic')
-    expect(resolveBloomIntensity(0.5, cinematic)).toBeLessThanOrEqual(cinematic.bloomCap)
-    expect(cinematic.bloomCap).toBeLessThanOrEqual(0.16)
-  })
-
-  it('disables postFx on lite', () => {
-    expect(resolveRenderBudget('lite').postFx).toBe(false)
+  it('disables postFx bloom math when postFx is off', () => {
+    expect(resolveBloomIntensity(0.5, resolveRenderBudget('cinematic'))).toBe(0)
     expect(resolveBloomIntensity(0.2, resolveRenderBudget('lite'))).toBe(0)
-  })
-
-  it('keeps lite on demand frames without a particle loop', () => {
-    const lite = resolveRenderBudget('lite')
-    expect(lite.continuous).toBe(false)
-    expect(lite.particles).toBe(0)
   })
 })
 
@@ -49,7 +52,7 @@ describe('scroll adapters', () => {
     expect(readDocumentProgress(0, 800, 1000)).toBe(0)
   })
 
-  it('clamps Lenis velocity into bus range', () => {
+  it('clamps scroll velocity into bus range', () => {
     expect(clampScrollVelocity(80)).toBe(1.5)
     expect(clampScrollVelocity(-80)).toBe(-1.5)
     expect(clampScrollVelocity(20)).toBe(0.5)

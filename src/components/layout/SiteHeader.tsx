@@ -49,7 +49,7 @@ export function SiteHeader({ locale }: Props) {
   if (hideOnCaseStudy) return null
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 bg-paper/82 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line/40 bg-paper/95">
       <div className="container-site flex h-16 items-center justify-between gap-4">
         <Link
           href="/"

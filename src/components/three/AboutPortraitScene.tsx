@@ -1,11 +1,27 @@
 'use client'
 
 import { useTexture } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { type MutableRefObject, Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { Group, Mesh, Points, ShaderMaterial } from 'three'
 import * as THREE from 'three'
+import { useViewportPlay } from '@/components/experience/ViewportActivity'
 import { PortfolioCanvas } from '@/components/three/SceneCanvas'
+
+/** ~18fps demand loop — avoids continuous RAF fighting page scroll. */
+function PortraitDemandLoop() {
+  const invalidate = useThree((s) => s.invalidate)
+  const playing = useViewportPlay()
+
+  useEffect(() => {
+    if (!playing) return
+    const id = window.setInterval(() => invalidate(), 56)
+    invalidate()
+    return () => window.clearInterval(id)
+  }, [playing, invalidate])
+
+  return null
+}
 
 const ACCENT = '#d6b28a'
 const ACCENT_SOFT = '#e0bc96'
@@ -415,9 +431,13 @@ export function AboutPortraitScene({ onReady }: { onReady?: () => void }) {
       <PortfolioCanvas
         className="relative z-10 !h-full !w-full"
         camera={{ position: [0, 0, 5.6], fov: 32 }}
+        frameloop="demand"
+        dpr={[1, 1]}
+        antialias={false}
       >
         {({ animate }) => (
           <Suspense fallback={null}>
+            <PortraitDemandLoop />
             <PortraitRig animate={animate} onReady={onReady} />
           </Suspense>
         )}

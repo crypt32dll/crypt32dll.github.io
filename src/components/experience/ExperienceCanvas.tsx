@@ -1,64 +1,67 @@
 'use client'
 
-import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 import { DeferredCanvas } from '@/components/three/DeferredCanvas'
-import { completeIntroImmediately } from '@/lib/experience-state'
+import {
+  completeIntroImmediately,
+  markExperienceReady,
+  resolveQualityTier,
+} from '@/lib/experience-state'
+import { resolveRenderBudget } from '@/lib/render-budget'
 import { useReducedMotion } from '@/lib/use-reduced-motion'
 
 const loadExperience = () =>
   import('@/components/experience/ExperienceScene').then((m) => ({ default: m.ExperienceScene }))
 
-const CinematicOverlay = dynamic(
-  () =>
-    import('@/components/experience/CinematicOverlay').then((m) => ({
-      default: m.CinematicOverlay,
-    })),
-  { ssr: false },
-)
-
 /**
- * Fixed cinematic stage — WebGL aura + sprite nebula + GSAP overlay.
- * Boots on idle during the intro so the first painted frame is ready.
- * Sized via inset + CSS stage rules so desktop/mobile always fill the viewport.
+ * Fixed stage — CSS atmosphere is the default desktop backdrop.
+ * WebGL only mounts when the resolved budget actually needs a living field.
  */
 export function ExperienceCanvas() {
   const reduced = useReducedMotion()
-  const [showOverlay, setShowOverlay] = useState(false)
+  const [mountGl, setMountGl] = useState(false)
 
   useEffect(() => {
-    if (reduced) completeIntroImmediately()
+    if (reduced) {
+      completeIntroImmediately()
+      setMountGl(false)
+      return
+    }
+
+    const mobile = window.matchMedia('(max-width: 768px)').matches
+    const saveData =
+      'connection' in navigator &&
+      Boolean(
+        (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
+      )
+    const tier = resolveQualityTier({ mobile, saveData, reduced })
+    const budget = resolveRenderBudget(tier)
+    const needsGl = budget.aura || budget.particles > 0 || budget.postFx
+    setMountGl(needsGl)
+    // CSS-only backdrop: unlock the intro gate without waiting on a canvas
+    if (!needsGl) markExperienceReady()
   }, [reduced])
-
-  useEffect(() => {
-    // Film grain/leak ticker fights scroll on phones — keep it desktop-only
-    const mq = window.matchMedia('(pointer: fine) and (min-width: 769px)')
-    const sync = () => setShowOverlay(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
 
   return (
     <div
-      className={`experience-stage pointer-events-none fixed inset-0 z-0 overflow-hidden${reduced ? ' experience-stage--still' : ''}`}
+      className={`experience-stage pointer-events-none fixed inset-0 z-0 overflow-hidden${reduced || !mountGl ? ' experience-stage--still' : ''}`}
       aria-hidden="true"
       data-experience-stage
     >
-      {/* CSS field always paints — WebGL may be demand/lite; still mode keeps presence */}
       <div className="experience-atmosphere absolute inset-0" />
       <div className="experience-still absolute inset-0" aria-hidden />
-      <div className="experience-stage__canvas absolute inset-0">
-        <DeferredCanvas
-          load={loadExperience}
-          mode="idle"
-          delayMs={0}
-          idleTimeoutMs={reduced ? 0 : 120}
-          allowWhenReduced
-          fallback={<div className="experience-fallback absolute inset-0" />}
-        />
-      </div>
-      {!reduced && showOverlay ? <CinematicOverlay /> : null}
+      {mountGl ? (
+        <div className="experience-stage__canvas absolute inset-0">
+          <DeferredCanvas
+            load={loadExperience}
+            mode="idle"
+            delayMs={0}
+            idleTimeoutMs={120}
+            allowWhenReduced
+            fallback={<div className="experience-fallback absolute inset-0" />}
+          />
+        </div>
+      ) : null}
       <div className="experience-read-scrim" />
     </div>
   )

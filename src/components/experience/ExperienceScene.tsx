@@ -190,24 +190,28 @@ function VisibilityGate({ onPaused }: { onPaused: (paused: boolean) => void }) {
   return null
 }
 
-/** Invalidate R3F on scroll/theme when continuous RAF is off (lite / reduced). */
+/** Invalidate R3F on scroll/theme — coalesced to one frame, capped ~24fps while scrolling. */
 function DemandInvalidator({ enabled }: { enabled: boolean }) {
   const invalidate = useThree((s) => s.invalidate)
   const lastPaper = useRef(experienceState.paper)
 
   useEffect(() => {
     if (!enabled) return
-    // Warm a few frames so the frozen aura actually paints on mount
     let boots = 0
     let raf = 0
+    let lastKick = 0
     const boot = () => {
       invalidate()
       boots += 1
-      if (boots < 4) raf = requestAnimationFrame(boot)
+      if (boots < 3) raf = requestAnimationFrame(boot)
     }
     boot()
 
-    const kick = () => {
+    const kick = (force = false) => {
+      const now = performance.now()
+      // Cap ~12fps while scrolling — enough for morph, cheap for main thread
+      if (!force && now - lastKick < 80) return
+      lastKick = now
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => invalidate())
     }
@@ -216,9 +220,9 @@ function DemandInvalidator({ enabled }: { enabled: boolean }) {
     const id = window.setInterval(() => {
       if (experienceState.paper !== lastPaper.current) {
         lastPaper.current = experienceState.paper
-        kick()
+        kick(true)
       }
-    }, 400)
+    }, 500)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.clearInterval(id)
@@ -243,12 +247,11 @@ function ExperienceWorld({
       <ThemeFog />
       <AtmosphereLights animate={animate} />
       <CameraRig animate={animate} />
-      <DemandInvalidator enabled={!budget.continuous} />
+      <DemandInvalidator enabled={!budget.continuous && (budget.aura || budget.particles > 0)} />
       {budget.continuous ? (
         <PerformanceMonitor onDecline={onTierDecline} flipflops={1} factor={0.8} step={0.2} />
       ) : null}
-      <CinematicAuraField animate={animate} octaves={budget.auraOctaves} />
-      {/* Skip nebula when reduced — CSS still field covers presence */}
+      {budget.aura ? <CinematicAuraField animate={animate} octaves={budget.auraOctaves} /> : null}
       {animate && budget.particles > 0 ? (
         <SpriteNebula count={budget.particles} animate={animate} />
       ) : null}

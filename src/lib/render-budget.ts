@@ -19,36 +19,22 @@ export type RenderBudget = {
   antialias: boolean
   noiseOpacity: number
   vignetteDarkness: number
-  /** Continuous RAF vs invalidate-on-scroll (reduced only) */
+  /** Continuous RAF vs invalidate-on-scroll — prefer demand for scroll FPS */
   continuous: boolean
-  /** Aura shader octave budget: 5 cinematic, 3 balanced, 2 lite */
+  /** Fullscreen FBM aura — off on balanced/lite so scroll stays CSS-only */
+  aura: boolean
+  /** Aura shader octave budget */
   auraOctaves: number
 }
 
+/**
+ * Desktop default is `balanced`. Continuous RAF + Lenis was the main scroll stutter source.
+ * All tiers stay on demand frames; CSS atmosphere covers idle presence.
+ */
 const BUDGETS: Record<QualityTier, RenderBudget> = {
   cinematic: {
     tier: 'cinematic',
-    particles: 160,
-    environment: false,
-    shadows: false,
-    postFx: true,
-    bloomScale: 0.28,
-    bloomCap: 0.1,
-    bloomThreshold: 0.7,
-    multisampling: 0,
-    dof: false,
-    // Chromatic is a full-screen pass — keep it off; bloom+vignette carry the look
-    allowChromatic: false,
-    dpr: [1, 1.25],
-    antialias: true,
-    noiseOpacity: 0,
-    vignetteDarkness: 0.26,
-    continuous: true,
-    auraOctaves: 3,
-  },
-  balanced: {
-    tier: 'balanced',
-    particles: 96,
+    particles: 48,
     environment: false,
     shadows: false,
     postFx: false,
@@ -58,16 +44,16 @@ const BUDGETS: Record<QualityTier, RenderBudget> = {
     multisampling: 0,
     dof: false,
     allowChromatic: false,
-    dpr: [1, 1.15],
+    dpr: [1, 1.1],
     antialias: true,
     noiseOpacity: 0,
     vignetteDarkness: 0,
-    continuous: true,
+    continuous: false,
+    aura: true,
     auraOctaves: 2,
   },
-  lite: {
-    tier: 'lite',
-    // CSS still field covers presence; demand loop avoids fighting scroll on phones
+  balanced: {
+    tier: 'balanced',
     particles: 0,
     environment: false,
     shadows: false,
@@ -83,7 +69,28 @@ const BUDGETS: Record<QualityTier, RenderBudget> = {
     noiseOpacity: 0,
     vignetteDarkness: 0,
     continuous: false,
-    auraOctaves: 2,
+    aura: false,
+    auraOctaves: 0,
+  },
+  lite: {
+    tier: 'lite',
+    particles: 0,
+    environment: false,
+    shadows: false,
+    postFx: false,
+    bloomScale: 0,
+    bloomCap: 0,
+    bloomThreshold: 1,
+    multisampling: 0,
+    dof: false,
+    allowChromatic: false,
+    dpr: [1, 1],
+    antialias: false,
+    noiseOpacity: 0,
+    vignetteDarkness: 0,
+    continuous: false,
+    aura: false,
+    auraOctaves: 0,
   },
 }
 
