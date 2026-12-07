@@ -79,7 +79,7 @@ function AtmosphereLights({ animate }: { animate: boolean }) {
   const accent = useRef(new Color('#d6b28a'))
   const t0 = useRef(0)
 
-  useFrame(() => {
+  useFrame((_state, delta) => {
     if (experienceState.paused) return
     if (!animate) {
       // Static rim for reduced / demand frames
@@ -91,8 +91,11 @@ function AtmosphereLights({ animate }: { animate: boolean }) {
       }
       return
     }
+    // Skip light orbit while scrolling hard — camera/morph already move enough
+    if (Math.abs(experienceState.scrollVelocity) > 0.4) return
+
     accent.current.set(experienceState.accent)
-    t0.current = Date.now() / 1400
+    t0.current += delta / 1.4
     const t = t0.current
     const dark = experienceState.dark
     if (rim.current) {
@@ -242,7 +245,7 @@ function ExperienceWorld({
       <CameraRig animate={animate} />
       <DemandInvalidator enabled={!budget.continuous} />
       {budget.continuous ? (
-        <PerformanceMonitor onDecline={onTierDecline} flipflops={2} factor={0.85} step={0.15} />
+        <PerformanceMonitor onDecline={onTierDecline} flipflops={1} factor={0.8} step={0.2} />
       ) : null}
       <CinematicAuraField animate={animate} octaves={budget.auraOctaves} />
       {/* Skip nebula when reduced — CSS still field covers presence */}

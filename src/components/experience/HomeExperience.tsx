@@ -48,8 +48,8 @@ export function HomeExperience({ locale, homepage, about, projects }: Props) {
   const onLoaderDone = useCallback(() => setUnveiled(true), [])
   const reduced = useReducedMotion()
   const { hero } = homepage
-  // Duplicate only for infinite scroll; reduced motion shows the full set once.
-  const marqueeItems = reduced ? about.stack : [...about.stack, ...about.stack]
+  // Short strip for CSS marquee; reduced motion shows the full skill stack once.
+  const marqueeItems = reduced ? about.stack : [...about.marqueeStack, ...about.marqueeStack]
 
   useEffect(() => {
     if (!unveiled) return

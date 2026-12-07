@@ -28,9 +28,14 @@ export function Magnetic({ children, className, strength = 0.35 }: MagneticProps
 
       const xTo = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' })
       const yTo = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' })
+      // Cache rect — reading layout on every pointermove thrashs scroll/paint
+      let rect = el.getBoundingClientRect()
+      const refreshRect = () => {
+        rect = el.getBoundingClientRect()
+      }
 
+      const onEnter = () => refreshRect()
       const onMove = (e: PointerEvent) => {
-        const rect = el.getBoundingClientRect()
         xTo((e.clientX - rect.left - rect.width / 2) * strength)
         yTo((e.clientY - rect.top - rect.height / 2) * strength)
       }
@@ -39,11 +44,15 @@ export function Magnetic({ children, className, strength = 0.35 }: MagneticProps
         yTo(0)
       }
 
+      el.addEventListener('pointerenter', onEnter)
       el.addEventListener('pointermove', onMove)
       el.addEventListener('pointerleave', onLeave)
+      window.addEventListener('resize', refreshRect, { passive: true })
       return () => {
+        el.removeEventListener('pointerenter', onEnter)
         el.removeEventListener('pointermove', onMove)
         el.removeEventListener('pointerleave', onLeave)
+        window.removeEventListener('resize', refreshRect)
         gsap.set(el, { clearProps: 'transform' })
       }
     },

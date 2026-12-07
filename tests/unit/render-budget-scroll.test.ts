@@ -34,6 +34,12 @@ describe('resolveRenderBudget', () => {
     expect(resolveRenderBudget('lite').postFx).toBe(false)
     expect(resolveBloomIntensity(0.2, resolveRenderBudget('lite'))).toBe(0)
   })
+
+  it('keeps lite on demand frames without a particle loop', () => {
+    const lite = resolveRenderBudget('lite')
+    expect(lite.continuous).toBe(false)
+    expect(lite.particles).toBe(0)
+  })
 })
 
 describe('scroll adapters', () => {

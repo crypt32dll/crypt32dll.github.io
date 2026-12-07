@@ -35,18 +35,25 @@ export function CinematicOverlay() {
       const flareY = gsap.quickSetter(flare.current, 'yPercent')
       const flareRot = gsap.quickSetter(flare.current, 'rotation')
 
+      let frame = 0
       const tick = () => {
+        const narrow = narrowMq.current?.matches ?? false
+        // Mobile: static CSS opacity already covers the look — skip per-frame setters
+        if (narrow) {
+          frame += 1
+          if (frame % 4 !== 0) return
+        }
+
         const p = experienceState.smooth
         const vel = Math.abs(experienceState.scrollVelocity)
         const dark = experienceState.dark
-        const narrow = narrowMq.current?.matches ?? false
 
-        rootOpacity(narrow ? (dark ? 0.22 : 0.14) : dark ? 0.34 : 0.22)
-        leakOpacity((narrow ? 0.04 : 0.06) + p * 0.08 + vel * 0.03)
+        rootOpacity(narrow ? (dark ? 0.18 : 0.1) : dark ? 0.34 : 0.22)
+        leakOpacity((narrow ? 0.03 : 0.06) + p * 0.08 + vel * 0.03)
         leakX(-8 + p * 28)
         leakY(-6 + Math.sin(p * Math.PI * 2) * 10)
         leakScale(1 + p * 0.28 + vel * 0.04)
-        flareOpacity((narrow ? 0.03 : 0.05) + experienceState.bloomIntensity * 0.35 + vel * 0.04)
+        flareOpacity((narrow ? 0.02 : 0.05) + experienceState.bloomIntensity * 0.35 + vel * 0.04)
         flareX(10 - p * 30)
         flareY(-20 + p * 25)
         flareRot(p * 18)
