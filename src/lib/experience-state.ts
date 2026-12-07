@@ -137,7 +137,7 @@ export const experienceState: ExperienceState = {
   scrollVelocity: 0,
   quality: 'cinematic',
   paused: false,
-  audioMuted: false,
+  audioMuted: true,
   bloomIntensity: 0.14,
   dofIntensity: 0,
   chromaticIntensity: 0,

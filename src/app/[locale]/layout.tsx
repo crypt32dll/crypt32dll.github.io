@@ -5,6 +5,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import { ClientChrome } from '@/components/experience/ClientChrome'
 import { PageTransition } from '@/components/experience/PageTransition'
+import { AudioOptInNotice } from '@/components/layout/AudioOptInNotice'
 import { LocalePreferenceSync } from '@/components/layout/LocalePreferenceSync'
 import { MotionPerformanceNotice } from '@/components/layout/MotionPerformanceNotice'
 import { PreferencesProvider } from '@/components/layout/PreferencesProvider'
@@ -72,6 +73,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             <PageTransition />
             <ClientChrome />
             <MotionPerformanceNotice />
+            <AudioOptInNotice />
             <div className="flex min-h-dvh flex-col" data-app-shell>
               <a
                 href="#main"

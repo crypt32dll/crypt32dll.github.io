@@ -25,6 +25,10 @@
     "motionNoticeBody": "Hier laufen Scroll-Animationen und 3D. Wenn dein Gerät schwächelt, kannst du die Motion hier einschränken — gilt nur lokal auf diesem Gerät.",
     "motionNoticeReduce": "Motion reduzieren",
     "motionNoticeKeep": "Volle Motion behalten",
-    "motionNoticeDismiss": "Hinweis schließen"
+    "motionNoticeDismiss": "Hinweis schließen",
+    "audioNoticeTitle": "Sound",
+    "audioNoticeBody": "Browser blockieren Audio ohne Tippen — besonders auf dem Handy. Soll eine dezente Atmosphäre mitlaufen? Die Wahl wird lokal gespeichert.",
+    "audioNoticeEnable": "Sound einschalten",
+    "audioNoticeMute": "Stumm lassen"
   }
 }

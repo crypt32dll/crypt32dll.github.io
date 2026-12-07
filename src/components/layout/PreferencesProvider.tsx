@@ -38,6 +38,8 @@ type PreferencesContextValue = {
   setMotionPreference: (value: MotionPreference) => void
   toggleReducedMotion: () => void
   toggleAudioMuted: () => void
+  /** Explicit mute/unmute — call from a user gesture when enabling so AudioContext can unlock. */
+  setAudioMutedPreference: (muted: boolean) => void
 }
 
 export const PreferencesContext = createContext<PreferencesContextValue | null>(null)
@@ -63,20 +65,18 @@ function readStoredMotion(): MotionPreference {
 }
 
 function readStoredAudioMuted(): boolean {
-  if (typeof window === 'undefined') return false
+  if (typeof window === 'undefined') return true
   const stored = localStorage.getItem(AUDIO_STORAGE_KEY)
-  // Sound on by default; only an explicit "true" keeps it muted.
-  if (stored === null) {
-    localStorage.setItem(AUDIO_STORAGE_KEY, 'false')
-    return false
-  }
+  // Autoplay-with-sound is blocked on mobile (and often desktop) without a gesture.
+  // Stay muted until the user opts in; only an explicit "false" enables audio.
+  if (stored === null) return true
   return stored === 'true'
 }
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
   const [themePreference, setThemePreferenceState] = useState<ThemePreference>('dark')
   const [motionPreference, setMotionPreferenceState] = useState<MotionPreference>('full')
-  const [audioMuted, setAudioMutedState] = useState(false)
+  const [audioMuted, setAudioMutedState] = useState(true)
   const [systemDark, setSystemDark] = useState(false)
   const [systemReduce, setSystemReduce] = useState(false)
   const [coarsePointer, setCoarsePointer] = useState(false)
@@ -190,6 +190,15 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     applyNext()
   }, [motionPreference])
 
+  const setAudioMutedPreference = useCallback((muted: boolean) => {
+    setAudioMutedState(muted)
+    localStorage.setItem(AUDIO_STORAGE_KEY, String(muted))
+    setAudioMuted(muted)
+    setAmbientMutedFlag(muted)
+    if (muted) void stopAmbient()
+    else void startAmbient()
+  }, [])
+
   const toggleAudioMuted = useCallback(() => {
     setAudioMutedState((current) => {
       const next = !current
@@ -214,6 +223,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setMotionPreference,
       toggleReducedMotion,
       toggleAudioMuted,
+      setAudioMutedPreference,
     }),
     [
       themePreference,
@@ -226,6 +236,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       setMotionPreference,
       toggleReducedMotion,
       toggleAudioMuted,
+      setAudioMutedPreference,
     ],
   )
 

@@ -17,9 +17,18 @@ export function MotionPerformanceNotice() {
     } catch {
       return
     }
+    // Already on reduced motion — nothing to ask; free the audio notice queue.
+    if (reducedMotion) {
+      try {
+        localStorage.setItem(MOTION_NOTICE_STORAGE_KEY, '1')
+      } catch {
+        // ignore
+      }
+      return
+    }
     const id = window.setTimeout(() => setOpen(true), 900)
     return () => window.clearTimeout(id)
-  }, [])
+  }, [reducedMotion])
 
   const dismiss = () => {
     try {

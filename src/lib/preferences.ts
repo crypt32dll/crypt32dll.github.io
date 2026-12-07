@@ -5,6 +5,8 @@ export const THEME_STORAGE_KEY = 'pref-theme'
 export const MOTION_STORAGE_KEY = 'pref-motion'
 export const AUDIO_STORAGE_KEY = 'pref-audio-muted'
 export const MOTION_NOTICE_STORAGE_KEY = 'pref-motion-notice-seen'
+/** First-visit audio opt-in (browsers block unmuted autoplay without a gesture). */
+export const AUDIO_NOTICE_STORAGE_KEY = 'pref-audio-notice-seen'
 
 export const THEME_ORDER: ThemePreference[] = ['light', 'dark']
 
