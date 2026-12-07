@@ -4,12 +4,12 @@ export const homepage = {
   hero: {
     brand: 'Fabian Schultz-Fademrecht',
     headline: {
-      de: 'Frontend-Systeme, die sich skalieren lassen. Nicht nur Screens.',
-      en: 'Frontend systems that scale. Not just screens.',
+      de: 'Ich bin Solution Architect.',
+      en: "I'm a Solution Architect.",
     } satisfies LocalizedString,
     subline: {
-      de: 'Frontend & Solution Architect. Ich orchestriere Next.js, Headless CMS und Schnittstellen zu composable Plattformen. Messbar, wartbar, vendor-frei.',
-      en: 'Frontend & Solution Architect. I orchestrate Next.js, headless CMS, and interfaces into composable platforms. Measurable, maintainable, vendor-free.',
+      de: 'Ich baue API-first Frontends und modelliere Structured Content.',
+      en: 'I build API-first frontends and model structured content.',
     } satisfies LocalizedString,
     primaryCta: {
       de: 'Case Studies öffnen',
@@ -21,8 +21,8 @@ export const homepage = {
     } satisfies LocalizedString,
   },
   manifesto: {
-    de: 'Architektur entscheidet, bevor der erste Pixel gerendert wird.',
-    en: 'Architecture decides before the first pixel renders.',
+    de: 'Ich entkopple Systeme bewusst.',
+    en: 'I decouple systems on purpose.',
   } satisfies LocalizedString,
   metrics: [
     {
@@ -167,8 +167,8 @@ export const aboutPage = {
     en: 'About: Frontend & Solution Architect',
   } satisfies LocalizedString,
   intro: {
-    de: 'Ich verbinde Frontend-Architektur mit Solution Design: Schnittstellen, Content-Modelle und Delivery so schneiden, dass Teams unabhängig liefern. Ohne Vendor-Lock-in.',
-    en: 'I connect frontend architecture with solution design: cutting interfaces, content models, and delivery so teams ship independently. Without vendor lock-in.',
+    de: 'Ich schneide Schnittstellen, Content-Modelle und Delivery so, dass Teams unabhängig liefern.',
+    en: 'I cut interfaces, content models, and delivery so teams ship on their own.',
   } satisfies LocalizedString,
   timelineTitle: {
     de: 'Werdegang',
@@ -259,8 +259,8 @@ export const workPage = {
     en: 'Project archive: all case studies',
   } satisfies LocalizedString,
   intro: {
-    de: 'Vollständige Übersicht aller Case Studies. Die Startseite zeigt die Auswahl im Kontext. Hier findest du jedes Projekt als Liste.',
-    en: 'Full list of every case study. The home page shows the selection in context. Here you get each project as an archive.',
+    de: 'Alle Case Studies, als Liste.',
+    en: 'All case studies, as a list.',
   } satisfies LocalizedString,
 }
 
