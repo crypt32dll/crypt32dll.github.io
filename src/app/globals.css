@@ -580,21 +580,24 @@ html:not(.dark) .glass-panel-soft {
 .work-carousel-card.glass-panel {
   background: color-mix(in srgb, var(--color-paper-elevated) 94%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent);
-  /* Allow vertical page scroll + horizontal swipe; tap handled in ProjectCard. */
-  touch-action: pan-x pan-y;
-  -webkit-tap-highlight-color: transparent;
+  /*
+    manipulation = pan + no double-tap zoom. Critical on iOS WebKit so the card
+    stays a tap target; pan-x alone made every touch a scroll candidate.
+  */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.08);
   position: relative;
   z-index: 1;
+  cursor: pointer;
 }
 
-/* Native overflow carousel — proximity snap so taps are not cancelled by mandatory re-snap. */
+/* Native overflow carousel */
 .work-carousel__viewport {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
   scroll-padding-inline: max(1.25rem, calc((100vw - 72rem) / 2 + 1.25rem));
-  touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -610,14 +613,13 @@ html:not(.dark) .glass-panel-soft {
 
 @media (pointer: coarse) {
   .work-carousel__viewport > ul > li {
-    /* Peek the next card so swipe is discoverable */
     scroll-snap-align: center;
   }
 
   .work-carousel__viewport {
     scroll-padding-inline: 1.25rem;
-    /* Softer than mandatory — mandatory re-snap ate the synthetic click on Chrome Android */
-    scroll-snap-type: x proximity;
+    /* No snap on phones — snap + overflow-x cancels taps in iOS Chrome/Safari */
+    scroll-snap-type: none;
   }
 }
 
