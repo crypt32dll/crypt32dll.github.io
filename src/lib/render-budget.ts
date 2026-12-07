@@ -28,7 +28,7 @@ export type RenderBudget = {
 const BUDGETS: Record<QualityTier, RenderBudget> = {
   cinematic: {
     tier: 'cinematic',
-    particles: 360,
+    particles: 240,
     environment: false,
     shadows: false,
     postFx: true,
