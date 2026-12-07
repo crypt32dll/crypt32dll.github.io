@@ -580,20 +580,21 @@ html:not(.dark) .glass-panel-soft {
 .work-carousel-card.glass-panel {
   background: color-mix(in srgb, var(--color-paper-elevated) 94%, transparent);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent);
-  /* Keep taps snappy; do not pin pan-x only — that blocks vertical page scroll. */
-  touch-action: manipulation;
+  /* Allow vertical page scroll + horizontal swipe; tap handled in ProjectCard. */
+  touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
+  position: relative;
+  z-index: 1;
 }
 
-/* Native scroll-snap — swipe + tap work on mobile Chrome without pointer capture. */
+/* Native overflow carousel — proximity snap so taps are not cancelled by mandatory re-snap. */
 .work-carousel__viewport {
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
+  scroll-snap-type: x proximity;
   scroll-padding-inline: max(1.25rem, calc((100vw - 72rem) / 2 + 1.25rem));
-  /* pan-y must stay allowed so the page still scrolls when the finger starts on a card */
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 }
@@ -615,7 +616,15 @@ html:not(.dark) .glass-panel-soft {
 
   .work-carousel__viewport {
     scroll-padding-inline: 1.25rem;
+    /* Softer than mandatory — mandatory re-snap ate the synthetic click on Chrome Android */
+    scroll-snap-type: x proximity;
   }
+}
+
+/* Interactive overflow inside — content-visibility can break hit-testing on mobile. */
+#work.section-cv {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
 }
 
 html:not(.dark) .work-carousel-card.glass-panel {
