@@ -4,7 +4,7 @@ import { useEffect, useRef, ViewTransition } from 'react'
 import { ProjectCover } from '@/components/projects/ProjectCover'
 import type { Project } from '@/content/projects'
 import { type Locale, t } from '@/content/types'
-import { Link, useRouter } from '@/i18n/navigation'
+import { Link } from '@/i18n/navigation'
 import { cn } from '@/lib/utils'
 
 type Density = 'teaser' | 'index'
@@ -30,6 +30,11 @@ const titleSize: Record<Density, string> = {
 /** iOS WebKit jitter + rubber-band needs a wider tap slop than Android. */
 const TAP_SLOP_PX = 28
 
+/** Absolute case-study URL — hard nav is reliable on GitHub Pages static export. */
+function caseStudyUrl(locale: Locale, slug: string): string {
+  return `/${locale}/work/${slug}/`
+}
+
 export function ProjectCard({
   project,
   locale,
@@ -37,12 +42,12 @@ export function ProjectCard({
   className,
   reveal = false,
 }: ProjectCardProps) {
-  const router = useRouter()
   const meta =
     density === 'teaser' ? t(project.role, locale) : project.stack.slice(0, 3).join(' · ')
   const isTeaser = density === 'teaser'
   const sharedName = `project-${project.slug}`
   const href = `/work/${project.slug}`
+  const hardHref = caseStudyUrl(locale, project.slug)
   const linkRef = useRef<HTMLAnchorElement | null>(null)
   const touch = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const openedByTouch = useRef(false)
@@ -51,11 +56,18 @@ export function ProjectCard({
    * iPhone Chrome/Safari: touches inside overflow-x often get pointercancel when
    * WebKit claims the gesture for scrolling — pointerup never fires and the
    * synthetic click is dropped. touchend still fires; navigate from that.
+   *
+   * Carousel teasers use full document navigation: soft App Router + shared
+   * ViewTransition stalls on GH Pages static export (RSC fetches, URL never commits).
    */
   useEffect(() => {
     if (!isTeaser) return
     const el = linkRef.current
     if (!el) return
+
+    const open = () => {
+      window.location.assign(hardHref)
+    }
 
     const onTouchStart = (event: TouchEvent) => {
       const point = event.changedTouches[0]
@@ -75,49 +87,53 @@ export function ProjectCard({
       }
     }
 
-    const open = () => {
-      openedByTouch.current = true
-      // No view-transition types on touch — VT is flaky in iOS WebKit and can
-      // swallow the navigation after preventDefault on the click path.
-      router.push(href)
-    }
-
     const onTouchEnd = (event: TouchEvent) => {
       const state = touch.current
       touch.current = null
       if (!state || state.moved) return
-      // Own the gesture so WebKit does not wait for a click that never comes.
       event.preventDefault()
+      openedByTouch.current = true
       open()
     }
 
-    const onTouchCancel = () => {
-      // Keep touch.current — iOS often cancels the pointer but still ends the touch.
-      // Only clear if we never got a start (defensive).
-    }
-
     const onClick = (event: MouseEvent) => {
+      event.preventDefault()
+      event.stopPropagation()
       if (openedByTouch.current) {
-        event.preventDefault()
-        event.stopPropagation()
         openedByTouch.current = false
+        return
       }
+      open()
     }
 
     el.addEventListener('touchstart', onTouchStart, { passive: true })
     el.addEventListener('touchmove', onTouchMove, { passive: true })
     el.addEventListener('touchend', onTouchEnd, { passive: false })
-    el.addEventListener('touchcancel', onTouchCancel, { passive: true })
     el.addEventListener('click', onClick)
 
     return () => {
       el.removeEventListener('touchstart', onTouchStart)
       el.removeEventListener('touchmove', onTouchMove)
       el.removeEventListener('touchend', onTouchEnd)
-      el.removeEventListener('touchcancel', onTouchCancel)
       el.removeEventListener('click', onClick)
     }
-  }, [href, isTeaser, router])
+  }, [hardHref, isTeaser])
+
+  const thumb = (
+    <div
+      data-project-thumb
+      className={cn(
+        'relative shrink-0 overflow-hidden bg-line/30',
+        aspect[density],
+        isTeaser && 'rounded-[0.2rem]',
+      )}
+    >
+      <ProjectCover
+        slug={project.slug}
+        className="pointer-events-none motion-safe-transform transition-transform duration-700 group-hover:scale-[1.03]"
+      />
+    </div>
+  )
 
   return (
     <li
@@ -128,7 +144,7 @@ export function ProjectCard({
       <Link
         ref={linkRef}
         href={href}
-        prefetch
+        prefetch={!isTeaser}
         transitionTypes={isTeaser ? undefined : ['nav-forward', 'project-open']}
         className={cn(
           'group block',
@@ -139,21 +155,13 @@ export function ProjectCard({
         data-cursor-label={locale === 'de' ? 'Mehr' : 'View'}
         draggable={false}
       >
-        <ViewTransition name={sharedName} share="project-morph" default="none">
-          <div
-            data-project-thumb
-            className={cn(
-              'relative shrink-0 overflow-hidden bg-line/30',
-              aspect[density],
-              isTeaser && 'rounded-[0.2rem]',
-            )}
-          >
-            <ProjectCover
-              slug={project.slug}
-              className="pointer-events-none motion-safe-transform transition-transform duration-700 group-hover:scale-[1.03]"
-            />
-          </div>
-        </ViewTransition>
+        {isTeaser ? (
+          thumb
+        ) : (
+          <ViewTransition name={sharedName} share="project-morph" default="none">
+            {thumb}
+          </ViewTransition>
+        )}
         <div className={cn(isTeaser ? 'flex flex-1 flex-col px-1 pb-1 pt-3.5' : '')}>
           <p className={cn('text-sm', isTeaser ? 'text-ink-muted' : 'mt-4 text-ink-faint')}>
             {meta}
