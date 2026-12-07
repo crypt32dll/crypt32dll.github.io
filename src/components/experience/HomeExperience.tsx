@@ -137,7 +137,7 @@ export function HomeExperience({ locale, homepage, about, projects }: Props) {
 
           <ul
             data-reveal
-            className="mt-14 grid max-w-3xl grid-cols-3 gap-4 pt-2 md:mt-16 md:gap-8"
+            className="mt-14 grid max-w-xl grid-cols-2 gap-4 pt-2 md:mt-16 md:gap-8"
             aria-label={locale === 'de' ? 'Kennzahlen' : 'Key metrics'}
           >
             {homepage.metrics.map((metric) => (
