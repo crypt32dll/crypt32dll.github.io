@@ -35,19 +35,14 @@ export const homepage = {
       suffix: '+',
       label: { de: 'Produktfrontends', en: 'Product frontends' },
     },
-    {
-      value: 6,
-      suffix: '',
-      label: { de: 'Kern-Disziplinen', en: 'Core disciplines' },
-    },
   ],
   skillsTitle: {
     de: 'Capability Stack',
     en: 'Capability stack',
   } satisfies LocalizedString,
   skillsIntro: {
-    de: 'Sechs Disziplinen, die Frontends zu Plattformen machen.',
-    en: 'Six disciplines that turn frontends into platforms.',
+    de: 'Disziplinen, die Frontends zu Plattformen machen.',
+    en: 'Disciplines that turn frontends into platforms.',
   } satisfies LocalizedString,
   skills: [
     {
